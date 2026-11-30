@@ -348,20 +348,22 @@ export default function InquiryModal({
                           </Field>
                         </div>
                       )}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className={isKckEvent ? 'grid grid-cols-1 gap-3' : 'grid grid-cols-1 sm:grid-cols-2 gap-3'}>
                         <Field label="Merchandise category" icon={Tag}>
                           <input type="text" placeholder="e.g. Anime posters, manga, props" value={form.category} onChange={set('category')} className={inputCls} />
                         </Field>
-                        <Field label="Anything about the price?" icon={Wallet}>
-                          <input
-                            type="text"
-                            maxLength={500}
-                            placeholder="e.g. Can you do ₹8,000? / Need 2 stalls"
-                            value={form.priceNote || ''}
-                            onChange={set('priceNote')}
-                            className={inputCls}
-                          />
-                        </Field>
+                        {!isKckEvent && (
+                          <Field label="Anything about the price?" icon={Wallet}>
+                            <input
+                              type="text"
+                              maxLength={500}
+                              placeholder="e.g. Can you do ₹8,000? / Need 2 stalls"
+                              value={form.priceNote || ''}
+                              onChange={set('priceNote')}
+                              className={inputCls}
+                            />
+                          </Field>
+                        )}
                       </div>
                     </div>
                   )}

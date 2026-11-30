@@ -18,6 +18,22 @@
     radial-gradient(ellipse 50% 35% at 100% 60%, #ff2e880a, transparent 70%),
     var(--adm-bg);
   color-scheme: dark;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Normal, clean readable font across both Organizer Admin and Super Admin panels */
+.admin-shell .font-comic,
+.admin-shell .font-display,
+.admin-shell h1,
+.admin-shell h2,
+.admin-shell h3,
+.admin-shell h4 {
+  font-family: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif !important;
+  letter-spacing: -0.01em !important;
+}
+.admin-shell .font-comic,
+.admin-shell .font-display {
+  font-weight: 700 !important;
 }
 
 /* ---------- Shell ---------- */
