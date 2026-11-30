@@ -6,6 +6,7 @@ import { LedgerEntry } from '../models/LedgerEntry.js';
 import { AdminSettings } from '../models/AdminSettings.js';
 import { calculatePassValidity } from '../utils/date.utils.js';
 import { generateQRToken } from './qr.service.js';
+import { sendTicketEmails } from './email.service.js';
 import { ORDER_STATUS, LEDGER_TYPES } from '../constants/index.js';
 
 /**
@@ -171,6 +172,13 @@ export const completeOrderAndIssuePass = async ({ orderId, paymentId = null, cas
     }
 
     const qrToken = generateQRToken(mainPass._id.toString(), mainPass.qrNonce);
+
+    // Fire-and-forget ticket emails with QR code after settlement (never blocks checkout/POS).
+    setImmediate(() => {
+      sendTicketEmails({ order, passes: createdPasses, event }).catch(err => {
+        console.error('[Email] Background dispatch error:', err.message);
+      });
+    });
 
     return {
       order,
