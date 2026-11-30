@@ -532,7 +532,7 @@ function SkinBackdrop({ skin }) {
       {skin.mainBgImage && (
         <img
           src={skin.mainBgImage}
-          alt=""
+          alt="Event comic artwork backdrop"
           className="absolute inset-0 w-full h-full object-cover object-center opacity-[0.58] brightness-110 contrast-105"
         />
       )}
@@ -553,7 +553,7 @@ function SkinBackdrop({ skin }) {
       {skin.watermarkLogo && (
         <img
           src={skin.watermarkLogo}
-          alt=""
+          alt="Event emblem watermark"
           className="absolute left-1/2 -translate-x-1/2 top-[52%] -translate-y-1/2 w-[92%] rotate-[-6deg] opacity-[0.20] md:top-[46%] md:w-[34rem] lg:w-[40rem] md:max-w-[95%] md:opacity-[0.18] select-none"
         />
       )}
@@ -571,7 +571,7 @@ function StubBackdrop({ skin }) {
         <>
           <img
             src={skin.stubImage}
-            alt=""
+            alt="Event showcase artwork"
             className="absolute inset-0 w-full h-full object-cover object-[50%_48%] lg:object-[50%_22%] opacity-85"
           />
           <div
@@ -789,7 +789,7 @@ export default function EventShowcaseCard({ ev, index = 0, affiliateCode, onInqu
                           <span className="absolute inset-[34%] rounded-full blur-2xl opacity-25" style={{ background: `radial-gradient(circle, #FFF6C2 0%, ${skin.colors.burst} 45%, transparent 72%)` }} />
                         </span>
                         {skin.logo ? (
-                          <img src={skin.logo} alt="" width="441" height="176" className="relative h-16 sm:h-24 xl:h-28 w-auto drop-shadow-[0_4px_10px_rgba(0,0,0,0.55)]" />
+                          <img src={skin.logo} alt={`${ev.name || 'Kolkata Comics Karnival 7.0'} logo`} width="441" height="176" className="relative h-16 sm:h-24 xl:h-28 w-auto drop-shadow-[0_4px_10px_rgba(0,0,0,0.55)]" />
                         ) : (
                           <span
                             className="relative block font-display text-4xl sm:text-6xl xl:text-7xl leading-[0.9] tracking-wide uppercase [overflow-wrap:anywhere]"
@@ -893,7 +893,7 @@ export default function EventShowcaseCard({ ev, index = 0, affiliateCode, onInqu
                 <div className="relative w-full aspect-[16/10] overflow-hidden">
                   <img
                     src={skin.stubImage}
-                    alt=""
+                    alt={`${ev.name || 'Kolkata Comics Karnival 7.0'} showcase artwork`}
                     className="absolute inset-y-0 -left-[1%] w-[116%] max-w-none h-full object-cover object-[50%_54%]"
                   />
                   <div
@@ -906,7 +906,7 @@ export default function EventShowcaseCard({ ev, index = 0, affiliateCode, onInqu
                   <div className="absolute top-2.5 left-2.5 z-10 flex flex-col items-start gap-1.5 pointer-events-none">
                     <img
                       src="/events/kolkata-comics-karnival-7-0/logo.png"
-                      alt=""
+                      alt={`${ev.name || 'Kolkata Comics Karnival 7.0'} badge`}
                       className="h-10 w-auto drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]"
                     />
                     <div className="flex flex-col gap-1">
