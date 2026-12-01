@@ -5,7 +5,7 @@ import {
   MapPin, CalendarDays, Users, Smartphone, Clock, CheckCircle2, RefreshCw,
   Building2, Store, HeartHandshake, ArrowRight, Crown, Ticket, Banknote, Zap, Flame, Timer,
   Shirt, Coffee, Car, ShoppingBag, ChevronDown, ShieldCheck,
-  Smile, Languages, Info, PawPrint, Armchair, X
+  Smile, Languages, Info, PawPrint, Armchair, X, Mail, MessageCircle, FileDown
 } from 'lucide-react';
 import { stockInfo } from '../../utils/stock';
 import { skinFor } from './eventSkins';
@@ -988,9 +988,21 @@ export default function EventShowcaseCard({ ev, index = 0, affiliateCode, onInqu
                     </span>
                   ))}
                 </div>
-                <p className="relative mt-2.5 text-center font-mono text-[10px] font-semibold tracking-wide text-white/75">
-                  Instant pass via <span className="text-primary">Email</span>, <span className="text-success">WhatsApp</span> &amp; <span className="text-info">PDF Download</span>
-                </p>
+                <div className="relative mt-2 grid grid-cols-3 gap-1.5">
+                  {[
+                    [Mail, 'Email', '#FFD60A'],
+                    [MessageCircle, 'WhatsApp', '#22C55E'],
+                    [FileDown, 'PDF Pass', '#22D3EE']
+                  ].map(([Icon, label, color]) => (
+                    <span
+                      key={label}
+                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-white/15 bg-black/50 px-1.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-wide text-white/90"
+                    >
+                      <Icon className="w-3 h-3 shrink-0" style={{ color }} />
+                      <span className="truncate">{label}</span>
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
