@@ -479,23 +479,25 @@ export default function LandingPage() {
               <span>SPONSORS & STALLS</span>
             </ComicButton>
 
-            {eventData?.eventId !== 'kolkata-comics-karnival-7-0' && (
-              <ComicButton
-                variant="outline"
-                size="lg"
-                onClick={() => setLeadType('GROUP')}
-                className="border-info text-info hover:text-white"
-              >
-                <Users className="w-5 h-5 mr-2" />
-                <span>GROUP BOOKING</span>
-              </ComicButton>
-            )}
+            <ComicButton
+              variant="outline"
+              size="lg"
+              disabled={eventData?.eventId === 'kolkata-comics-karnival-7-0'}
+              onClick={() => {
+                if (eventData?.eventId !== 'kolkata-comics-karnival-7-0') setLeadType('GROUP');
+              }}
+              title={eventData?.eventId === 'kolkata-comics-karnival-7-0' ? 'Group booking is disabled for this event' : undefined}
+              className="border-info text-info hover:text-white disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:text-info"
+            >
+              <Users className="w-5 h-5 mr-2" />
+              <span>GROUP BOOKING</span>
+            </ComicButton>
 
             <ComicButton
               variant="outline"
               size="lg"
               onClick={() => navigate('/organizers')}
-              className={`${eventData?.eventId === 'kolkata-comics-karnival-7-0' ? '' : 'sm:col-span-2 '}border-warning text-warning hover:text-white`}
+              className="sm:col-span-2 border-warning text-warning hover:text-white"
             >
               <Rocket className="w-5 h-5 mr-1.5" />
               <span>HOST YOUR EVENT ON FLASHPASS</span>
@@ -625,22 +627,24 @@ export default function LandingPage() {
             title={<>Bring the <span className="text-info">squad</span>, earn with your <span className="text-accent">crew</span></>}
             subtitle="Book for your whole group in one go — or spread the word and earn on every pass your community buys."
           />
-          <div className={eventData?.eventId === 'kolkata-comics-karnival-7-0' ? 'grid grid-cols-1 max-w-2xl mx-auto gap-6' : 'grid grid-cols-1 lg:grid-cols-2 gap-6'}>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {[
               {
                 type: 'GROUP', a: '#22D3EE', b: '#16A34A', icon: Users, kicker: '10+ people', title: 'Group & college booking',
                 text: 'College clubs, cosplay crews, office teams — get one custom quote from the organizer for the whole group.',
                 perks: ['One booking for everyone', 'Custom group quote', 'Single WhatsApp contact'],
-                cta: 'Get group quote', btn: 'bg-info text-black'
+                cta: 'Get group quote', btn: 'bg-info text-black',
+                disabled: eventData?.eventId === 'kolkata-comics-karnival-7-0'
               },
               {
                 type: 'AMBASSADOR', a: '#FF2E88', b: '#FFD60A', icon: Megaphone, kicker: 'Creators & college reps', title: 'Become an ambassador',
                 text: 'Get your own referral link. Every pass bought through it earns you commission — tracked live by the organizer.',
                 perks: ['Personal referral link', 'Commission per pass', 'Live sales tracking'],
-                cta: 'Apply now', btn: 'bg-accent text-white'
+                cta: 'Apply now', btn: 'bg-accent text-white',
+                disabled: false
               }
-            ].filter(c => eventData?.eventId !== 'kolkata-comics-karnival-7-0' || c.type !== 'GROUP').map((c) => (
-              <PremiumPanel key={c.type} a={c.a} b={c.b} watermark={c.icon} innerClassName="p-6 sm:p-8 flex flex-col gap-5">
+            ].map((c) => (
+              <PremiumPanel key={c.type} a={c.a} b={c.b} watermark={c.icon} innerClassName={`p-6 sm:p-8 flex flex-col gap-5 ${c.disabled ? 'opacity-65' : ''}`}>
                 <div className="flex items-center gap-3">
                   <IconTile icon={c.icon} a={c.a} b={c.b} />
                   <div>
@@ -659,10 +663,11 @@ export default function LandingPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setLeadType(c.type)}
-                  className={`mt-auto inline-flex items-center justify-center gap-2 py-3.5 rounded-xl font-comic text-xl tracking-wide border-2 border-black shadow-[4px_4px_0_#000] hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0.5 active:shadow-[2px_2px_0_#000] transition-all cursor-pointer ${c.btn}`}
+                  disabled={c.disabled}
+                  onClick={() => { if (!c.disabled) setLeadType(c.type); }}
+                  className={`mt-auto inline-flex items-center justify-center gap-2 py-3.5 rounded-xl font-comic text-xl tracking-wide border-2 border-black shadow-[4px_4px_0_#000] transition-all ${c.disabled ? 'bg-white/10 text-text-muted cursor-not-allowed opacity-70' : `hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0.5 active:shadow-[2px_2px_0_#000] cursor-pointer ${c.btn}`}`}
                 >
-                  {c.cta} <ArrowRight className="w-5 h-5" />
+                  {c.disabled ? 'Disabled for this event' : <>{c.cta} <ArrowRight className="w-5 h-5" /></>}
                 </button>
               </PremiumPanel>
             ))}
