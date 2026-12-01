@@ -35,6 +35,11 @@
 .admin-shell .font-display {
   font-weight: 700 !important;
 }
+.admin-shell .adm-brand-logo {
+  font-family: 'Bangers', cursive !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.06em !important;
+}
 
 /* ---------- Shell ---------- */
 .adm-sidebar {

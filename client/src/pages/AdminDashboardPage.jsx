@@ -1097,14 +1097,14 @@ export default function AdminDashboardPage() {
         <span className="adm-sidebar-edge pointer-events-none absolute inset-y-0 right-0 w-px" aria-hidden="true" />
 
         {/* Brand */}
-        <div className="relative z-10 shrink-0 px-5 pt-5 pb-4 flex items-center justify-between">
-          <button type="button" className="flex items-center gap-3 group text-left" onClick={() => setActiveTab('DASHBOARD')} aria-label="Go to overview">
-            <span className="adm-icon-tile adm-icon-tile-yellow h-11 w-11 rounded-2xl transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
+        <div className="relative z-10 shrink-0 px-5 pt-5 pb-4 flex items-center justify-between gap-2">
+          <button type="button" className="flex items-center gap-3 min-w-0 group text-left" onClick={() => setActiveTab('DASHBOARD')} aria-label="Go to overview">
+            <span className="adm-icon-tile adm-icon-tile-yellow h-11 w-11 shrink-0 rounded-2xl transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105">
               <Zap className="h-6 w-6 fill-black" />
             </span>
-            <span>
+            <span className="min-w-0">
               <span className="flex items-center gap-2">
-                <span className="font-comic text-2xl tracking-wider leading-none text-white">FLASH<span className="text-primary">PASS</span></span>
+                <span className="adm-brand-logo font-comic text-2xl tracking-wider leading-none text-white whitespace-nowrap">FLASH<span className="text-primary">PASS</span></span>
               </span>
               <span className={`adm-role-pill mt-1.5 inline-flex items-center rounded-md px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.18em] ${isSuperAdmin ? 'adm-role-pill-magenta' : 'adm-role-pill-cyan'}`}>
                 {isEventAdmin ? 'Organizer HQ' : 'Admin console'}
@@ -1118,13 +1118,6 @@ export default function AdminDashboardPage() {
             className="xl:hidden adm-icon-btn shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => setSidebarOpen(false)}
-            aria-label="Close admin navigation"
-            className="adm-icon-btn xl:hidden"
-          >
-            <X className="w-5 h-5" />
           </button>
         </div>
 
