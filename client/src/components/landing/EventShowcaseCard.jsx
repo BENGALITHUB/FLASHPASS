@@ -988,7 +988,7 @@ export default function EventShowcaseCard({ ev, index = 0, affiliateCode, onInqu
                     </span>
                   ))}
                 </div>
-                <div className="relative mt-2 grid grid-cols-3 gap-1.5">
+                <div className="relative mt-2.5 grid grid-cols-3 gap-1.5">
                   {[
                     [Mail, 'Email', '#FFD60A'],
                     [MessageCircle, 'WhatsApp', '#22C55E'],
@@ -996,9 +996,14 @@ export default function EventShowcaseCard({ ev, index = 0, affiliateCode, onInqu
                   ].map(([Icon, label, color]) => (
                     <span
                       key={label}
-                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-white/15 bg-black/50 px-1.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-wide text-white/90"
+                      className="inline-flex items-center justify-center gap-1 rounded-lg border px-1.5 py-1.5 font-mono text-[9px] font-bold uppercase tracking-wide text-white transition-transform hover:-translate-y-0.5"
+                      style={{
+                        borderColor: `${color}80`,
+                        background: `linear-gradient(135deg, ${color}22, rgba(11,11,20,0.88))`,
+                        boxShadow: `0 0 14px ${color}38, inset 0 0 8px ${color}1A`
+                      }}
                     >
-                      <Icon className="w-3 h-3 shrink-0" style={{ color }} />
+                      <Icon className="w-3.5 h-3.5 shrink-0" style={{ color, filter: `drop-shadow(0 0 6px ${color})` }} />
                       <span className="truncate">{label}</span>
                     </span>
                   ))}
