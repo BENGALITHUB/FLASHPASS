@@ -479,21 +479,23 @@ export default function LandingPage() {
               <span>SPONSORS & STALLS</span>
             </ComicButton>
 
-            <ComicButton
-              variant="outline"
-              size="lg"
-              onClick={() => setLeadType('GROUP')}
-              className="border-info text-info hover:text-white"
-            >
-              <Users className="w-5 h-5 mr-2" />
-              <span>GROUP BOOKING</span>
-            </ComicButton>
+            {eventData?.eventId !== 'kolkata-comics-karnival-7-0' && (
+              <ComicButton
+                variant="outline"
+                size="lg"
+                onClick={() => setLeadType('GROUP')}
+                className="border-info text-info hover:text-white"
+              >
+                <Users className="w-5 h-5 mr-2" />
+                <span>GROUP BOOKING</span>
+              </ComicButton>
+            )}
 
             <ComicButton
               variant="outline"
               size="lg"
               onClick={() => navigate('/organizers')}
-              className="sm:col-span-2 border-warning text-warning hover:text-white"
+              className={`${eventData?.eventId === 'kolkata-comics-karnival-7-0' ? '' : 'sm:col-span-2 '}border-warning text-warning hover:text-white`}
             >
               <Rocket className="w-5 h-5 mr-1.5" />
               <span>HOST YOUR EVENT ON FLASHPASS</span>
@@ -623,7 +625,7 @@ export default function LandingPage() {
             title={<>Bring the <span className="text-info">squad</span>, earn with your <span className="text-accent">crew</span></>}
             subtitle="Book for your whole group in one go — or spread the word and earn on every pass your community buys."
           />
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className={eventData?.eventId === 'kolkata-comics-karnival-7-0' ? 'grid grid-cols-1 max-w-2xl mx-auto gap-6' : 'grid grid-cols-1 lg:grid-cols-2 gap-6'}>
             {[
               {
                 type: 'GROUP', a: '#22D3EE', b: '#16A34A', icon: Users, kicker: '10+ people', title: 'Group & college booking',
@@ -637,7 +639,7 @@ export default function LandingPage() {
                 perks: ['Personal referral link', 'Commission per pass', 'Live sales tracking'],
                 cta: 'Apply now', btn: 'bg-accent text-white'
               }
-            ].map((c) => (
+            ].filter(c => eventData?.eventId !== 'kolkata-comics-karnival-7-0' || c.type !== 'GROUP').map((c) => (
               <PremiumPanel key={c.type} a={c.a} b={c.b} watermark={c.icon} innerClassName="p-6 sm:p-8 flex flex-col gap-5">
                 <div className="flex items-center gap-3">
                   <IconTile icon={c.icon} a={c.a} b={c.b} />
