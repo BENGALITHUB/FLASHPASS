@@ -447,6 +447,15 @@ export default function LandingPage() {
             FlashPass is the complete operating system engineered for physical conventions, festivals, expos, and crowded stadiums. Designed with <strong>atomic anti-passback ingress</strong>, <strong>instant UPI checkout</strong>, <strong>10-second cash counters</strong>, and <strong>real-time financial virtual ledgers</strong>.
           </p>
 
+          <div className="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 rounded-xl bg-surface-2/80 border border-white/10 px-3.5 py-2 font-mono text-[11px] font-bold text-text-muted">
+            <span className="text-white">INSTANT TICKET DELIVERY:</span>
+            <span className="text-primary">EMAIL</span>
+            <span>•</span>
+            <span className="text-success">WHATSAPP</span>
+            <span>•</span>
+            <span className="text-info">PDF DOWNLOAD</span>
+          </div>
+
           {/* Action CTAs */}
           <div className="pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto lg:mx-0">
             <ComicButton
