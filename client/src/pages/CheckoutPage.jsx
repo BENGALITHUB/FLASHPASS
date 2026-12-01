@@ -1062,6 +1062,9 @@ export default function CheckoutPage() {
                         </div>
                       ))}
                     </div>
+                    <p className="text-center text-[11px] font-mono text-text-muted pt-0.5">
+                      Get your ticket directly on <span className="text-primary font-bold">Email</span>, <span className="text-success font-bold">WhatsApp</span> &amp; <span className="text-info font-bold">PDF Download</span>
+                    </p>
                   </div>
                 </div>
               </div>
@@ -1073,7 +1076,7 @@ export default function CheckoutPage() {
                   PHONEPE: 'PhonePe',
                   STRIPE: 'Stripe',
                   PAYU: 'PayU'
-                })[(eventData?.paymentGateway?.provider || 'PAYU').toUpperCase()] || 'Payment'} Gateway (UPI, Cards, NetBanking) • Pass delivered instantly
+                })[(eventData?.paymentGateway?.provider || 'PAYU').toUpperCase()] || 'Payment'} Gateway (UPI, Cards, NetBanking) • Instant Email, WhatsApp &amp; PDF Pass
               </p>
             </aside>
           </div>

@@ -988,6 +988,9 @@ export default function EventShowcaseCard({ ev, index = 0, affiliateCode, onInqu
                     </span>
                   ))}
                 </div>
+                <p className="relative mt-2.5 text-center font-mono text-[10px] font-semibold tracking-wide text-white/75">
+                  Instant pass via <span className="text-primary">Email</span>, <span className="text-success">WhatsApp</span> &amp; <span className="text-info">PDF Download</span>
+                </p>
               </div>
             </div>
           </div>
