@@ -58,7 +58,7 @@ const PARTNER_OFFERS = [
     title: 'Book creator & food stalls',
     description: 'Showcase indie art prints, comics, action figures, anime merch, apparel or food counters to enthusiastic crowds in guaranteed high-footfall zones.',
     stats: [
-      { value: '6×3→10×10', label: 'Stall sizes (ft)' },
+      { value: '3.5×2→10×8', label: 'Stall sizes (ft)' },
       { value: '2–4', label: 'Staff passes' },
       { value: 'Wi-Fi', label: 'Power & UPI' }
     ],
