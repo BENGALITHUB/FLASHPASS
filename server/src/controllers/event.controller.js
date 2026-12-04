@@ -188,8 +188,9 @@ export const downloadSponsorshipProposal = async (req, res) => {
 
     const pdfBuffer = Buffer.from(match[1], 'base64');
     const safeName = (sp.fileName || `${event.eventId}-sponsorship-proposal.pdf`).replace(/[^a-zA-Z0-9._-]/g, '_');
+    const disposition = req.query.download === '1' ? 'attachment' : 'inline';
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
+    res.setHeader('Content-Disposition', `${disposition}; filename="${safeName}"`);
     res.setHeader('Content-Length', pdfBuffer.length);
     return res.send(pdfBuffer);
   } catch (error) {

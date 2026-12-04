@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import {
   X, Building2, Store, User, Phone, Mail, Crown, Wallet, Tag, MessageSquare,
-  Ticket, Send, RefreshCw, AlertTriangle, CheckCircle2, ShieldCheck, Clock, Sparkles, ChevronDown, Lock, IndianRupee, FileDown
+  Ticket, Send, RefreshCw, AlertTriangle, CheckCircle2, ShieldCheck, Clock, Sparkles, ChevronDown, Lock, IndianRupee, FileDown, Eye
 } from 'lucide-react';
 import { STALL_OPTIONS, findStall, formatRupees } from '../../utils/stalls';
 
@@ -121,16 +121,25 @@ export default function InquiryModal({
                 </ul>
 
                 {proposal && (
-                  <a
-                    href={proposal.url}
-                    download={proposal.fileName || 'sponsorship-proposal.pdf'}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-dark text-black font-mono text-xs font-extrabold uppercase tracking-wider px-4 py-3 border-2 border-black shadow-[3px_3px_0_#000] transition-all hover:-translate-y-0.5"
-                  >
-                    <FileDown className="w-4 h-4 shrink-0" />
-                    <span>Download Proposal (PDF)</span>
-                  </a>
+                  <div className="mt-6 grid grid-cols-2 gap-2">
+                    <a
+                      href={proposal.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-mono text-[11px] font-bold uppercase tracking-wider px-3 py-3 border-2 border-primary/60 shadow-[2px_2px_0_#000] transition-all hover:-translate-y-0.5"
+                    >
+                      <Eye className="w-4 h-4 text-primary shrink-0" />
+                      <span>Open PDF</span>
+                    </a>
+                    <a
+                      href={`${proposal.url}${proposal.url.includes('?') ? '&' : '?'}download=1`}
+                      download={proposal.fileName || 'sponsorship-proposal.pdf'}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-dark text-black font-mono text-[11px] font-extrabold uppercase tracking-wider px-3 py-3 border-2 border-black shadow-[3px_3px_0_#000] transition-all hover:-translate-y-0.5"
+                    >
+                      <FileDown className="w-4 h-4 shrink-0" />
+                      <span>Download</span>
+                    </a>
+                  </div>
                 )}
 
                 <div className="mt-auto pt-6 space-y-2 font-mono text-[11px] text-text-muted">
@@ -163,18 +172,26 @@ export default function InquiryModal({
               </div>
 
               {!success && proposal && (
-                <a
-                  href={proposal.url}
-                  download={proposal.fileName || 'sponsorship-proposal.pdf'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="lg:hidden mb-4 flex items-center justify-between gap-3 rounded-xl bg-primary/15 hover:bg-primary/25 border-2 border-primary/60 px-3.5 py-2.5 text-xs font-mono font-bold text-primary transition-all"
-                >
+                <div className="lg:hidden mb-4 flex items-center justify-between gap-2 rounded-xl bg-primary/15 border-2 border-primary/60 px-3 py-2 text-xs font-mono font-bold text-primary">
                   <span className="truncate">📄 {proposal.fileName || 'Sponsorship Proposal (PDF)'}</span>
-                  <span className="inline-flex items-center gap-1 shrink-0 rounded-lg bg-primary text-black px-2.5 py-1 text-[10px] font-extrabold uppercase">
-                    <FileDown className="w-3.5 h-3.5" /> Download
-                  </span>
-                </a>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <a
+                      href={proposal.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg bg-white/15 hover:bg-white/25 text-white px-2.5 py-1 text-[10px] font-extrabold uppercase"
+                    >
+                      <Eye className="w-3.5 h-3.5" /> Open
+                    </a>
+                    <a
+                      href={`${proposal.url}${proposal.url.includes('?') ? '&' : '?'}download=1`}
+                      download={proposal.fileName || 'sponsorship-proposal.pdf'}
+                      className="inline-flex items-center gap-1 rounded-lg bg-primary text-black px-2.5 py-1 text-[10px] font-extrabold uppercase"
+                    >
+                      <FileDown className="w-3.5 h-3.5" /> Save
+                    </a>
+                  </div>
+                </div>
               )}
 
               {success ? (

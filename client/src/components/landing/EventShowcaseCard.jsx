@@ -5,7 +5,7 @@ import {
   MapPin, CalendarDays, Users, Smartphone, Clock, CheckCircle2, RefreshCw,
   Building2, Store, HeartHandshake, ArrowRight, Crown, Ticket, Banknote, Zap, Flame, Timer,
   Shirt, Coffee, Car, ShoppingBag, ChevronDown, ShieldCheck,
-  Smile, Languages, Info, PawPrint, Armchair, X, Mail, MessageCircle, FileDown
+  Smile, Languages, Info, PawPrint, Armchair, X, Mail, MessageCircle, FileDown, Eye
 } from 'lucide-react';
 import { stockInfo } from '../../utils/stock';
 import { skinFor } from './eventSkins';
@@ -1206,16 +1206,26 @@ export default function EventShowcaseCard({ ev, index = 0, affiliateCode, onInqu
                 <Building2 className="w-4 h-4 shrink-0" /> <span>SPONSOR • ADS • PROMOTIONS</span>
               </button>
               {ev.sponsorshipProposal?.url && (
-                <a
-                  href={ev.sponsorshipProposal.url}
-                  download={ev.sponsorshipProposal.fileName || 'sponsorship-proposal.pdf'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-11 px-3 py-2 rounded-xl bg-surface-2 hover:bg-surface text-primary font-mono text-[11px] sm:text-xs font-bold border-2 border-primary/70 shadow-[2px_2px_0_#000] transition-all flex items-center justify-center gap-1.5 hover:-translate-y-0.5 sm:whitespace-nowrap"
-                  title="Download Sponsorship Proposal PDF"
-                >
-                  <FileDown className="w-4 h-4 shrink-0" /> <span>PROPOSAL PDF</span>
-                </a>
+                <div className="inline-flex items-stretch rounded-xl border-2 border-primary/70 bg-surface-2 shadow-[2px_2px_0_#000] overflow-hidden">
+                  <a
+                    href={ev.sponsorshipProposal.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-11 px-3 py-2 hover:bg-surface text-primary font-mono text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 sm:whitespace-nowrap"
+                    title="Open Sponsorship Proposal PDF in new tab"
+                  >
+                    <Eye className="w-4 h-4 shrink-0" /> <span>VIEW PROPOSAL</span>
+                  </a>
+                  <a
+                    href={`${ev.sponsorshipProposal.url}${ev.sponsorshipProposal.url.includes('?') ? '&' : '?'}download=1`}
+                    download={ev.sponsorshipProposal.fileName || 'sponsorship-proposal.pdf'}
+                    className="min-h-11 px-2.5 py-2 border-l border-primary/40 hover:bg-primary hover:text-black text-primary font-mono text-xs font-bold transition-all flex items-center justify-center"
+                    title="Download Sponsorship Proposal PDF"
+                    aria-label="Download Sponsorship Proposal PDF"
+                  >
+                    <FileDown className="w-4 h-4 shrink-0" />
+                  </a>
+                </div>
               )}
               <button
                 type="button"
