@@ -286,6 +286,14 @@ export const getDashboardMetrics = async (req, res) => {
         cardDisplay: cfgEvent?.cardDisplay || { showDays: true, showDailyCap: false, showTiers: false, customFields: [] },
         cardTemplate: cfgEvent?.cardTemplate || null,
         eventGuide: cfgEvent?.eventGuide || null,
+        sponsorshipProposal: (cfgEvent?.sponsorshipProposal?.url || cfgEvent?.sponsorshipProposal?.dataUrl)
+          ? {
+              url: cfgEvent.sponsorshipProposal.url || '',
+              fileName: cfgEvent.sponsorshipProposal.fileName || '',
+              hasUploadedFile: Boolean(cfgEvent.sponsorshipProposal.dataUrl),
+              downloadUrl: cfgEvent.sponsorshipProposal.url || `/api/v1/events/${encodeURIComponent(cfgEvent.eventId)}/sponsorship-proposal`
+            }
+          : { url: '', fileName: '', hasUploadedFile: false, downloadUrl: '' },
         paymentGateway: gatewaySettingsForAdmin(cfgEvent)
       }
     });
@@ -600,7 +608,7 @@ export const updateSettings = async (req, res) => {
       onePassPerPhone, cashPriceMode, allowReentry, maxReentriesPerDay,
       emergencyLockdown, cashSalesEnabled, onlineSalesEnabled,
       reentryMode, gateOpenTime, gateCloseTime, eventId,
-      ticketTiers, coupons, addOns, affiliates, zones, paymentGateway, eventDates, cardDisplay, cardTemplate, eventGuide
+      ticketTiers, coupons, addOns, affiliates, zones, paymentGateway, eventDates, cardDisplay, cardTemplate, eventGuide, sponsorshipProposal
     } = req.body;
 
     const isEventAdmin = req.user.role === ROLES.EVENT_ADMIN;
@@ -695,6 +703,33 @@ export const updateSettings = async (req, res) => {
             seatingArrangement: eventGuide.seatingArrangement !== undefined ? String(eventGuide.seatingArrangement).trim().slice(0, 80) : (prevG.seatingArrangement || 'Seated and Standing'),
             ticketsNeededFor: eventGuide.ticketsNeededFor !== undefined ? String(eventGuide.ticketsNeededFor).trim().slice(0, 60) : (prevG.ticketsNeededFor || 'Ages 3 & Above')
           };
+        }
+
+        // Sponsorship Proposal PDF (URL or uploaded PDF dataUrl, per-event)
+        if (sponsorshipProposal && typeof sponsorshipProposal === 'object') {
+          if (sponsorshipProposal.clear) {
+            event.sponsorshipProposal = { url: '', dataUrl: '', fileName: '' };
+          } else if (typeof sponsorshipProposal.dataUrl === 'string' && sponsorshipProposal.dataUrl.startsWith('data:application/pdf;base64,')) {
+            if (sponsorshipProposal.dataUrl.length > 6_000_000) {
+              return errorResponse(res, 'Sponsorship proposal PDF must be under 4 MB.', 'PROPOSAL_TOO_LARGE', 400);
+            }
+            event.sponsorshipProposal = {
+              url: '',
+              dataUrl: sponsorshipProposal.dataUrl,
+              fileName: String(sponsorshipProposal.fileName || `${event.eventId}-sponsorship-proposal.pdf`).trim().slice(0, 120)
+            };
+          } else if (sponsorshipProposal.url !== undefined) {
+            const cleanUrl = String(sponsorshipProposal.url || '').trim().slice(0, 500);
+            if (cleanUrl) {
+              event.sponsorshipProposal = {
+                url: cleanUrl,
+                dataUrl: '',
+                fileName: String(sponsorshipProposal.fileName || `${event.eventId}-sponsorship-proposal.pdf`).trim().slice(0, 120)
+              };
+            } else if (!sponsorshipProposal.keepExisting) {
+              event.sponsorshipProposal = { url: '', dataUrl: '', fileName: '' };
+            }
+          }
         }
 
         // Multi-Tenant Payment Gateway Configuration (Top 5 Gateways)

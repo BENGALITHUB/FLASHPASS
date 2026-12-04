@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import {
   X, Building2, Store, User, Phone, Mail, Crown, Wallet, Tag, MessageSquare,
-  Ticket, Send, RefreshCw, AlertTriangle, CheckCircle2, ShieldCheck, Clock, Sparkles, ChevronDown, Lock, IndianRupee
+  Ticket, Send, RefreshCw, AlertTriangle, CheckCircle2, ShieldCheck, Clock, Sparkles, ChevronDown, Lock, IndianRupee, FileDown
 } from 'lucide-react';
 import { STALL_OPTIONS, findStall, formatRupees } from '../../utils/stalls';
 
@@ -52,6 +52,8 @@ export default function InquiryModal({
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
   const stall = findStall(form.stallType) || STALL_OPTIONS[0];
   const isKckEvent = !selectedEventId || selectedEventId === 'platform' || String(selectedEventId).toLowerCase().includes('comics-karnival');
+  const selectedEvent = events.find((ev) => ev.eventId === selectedEventId) || events[0] || null;
+  const proposal = type === 'SPONSOR' && selectedEvent?.sponsorshipProposal?.url ? selectedEvent.sponsorshipProposal : null;
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
@@ -118,6 +120,19 @@ export default function InquiryModal({
                   ))}
                 </ul>
 
+                {proposal && (
+                  <a
+                    href={proposal.url}
+                    download={proposal.fileName || 'sponsorship-proposal.pdf'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-dark text-black font-mono text-xs font-extrabold uppercase tracking-wider px-4 py-3 border-2 border-black shadow-[3px_3px_0_#000] transition-all hover:-translate-y-0.5"
+                  >
+                    <FileDown className="w-4 h-4 shrink-0" />
+                    <span>Download Proposal (PDF)</span>
+                  </a>
+                )}
+
                 <div className="mt-auto pt-6 space-y-2 font-mono text-[11px] text-text-muted">
                   <div className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-info" /> Goes straight to the event admin</div>
                   <div className="flex items-center gap-2"><Clock className="w-4 h-4 text-success" /> Reply within 24 hours</div>
@@ -146,6 +161,21 @@ export default function InquiryModal({
                   <X className="w-5 h-5" />
                 </button>
               </div>
+
+              {!success && proposal && (
+                <a
+                  href={proposal.url}
+                  download={proposal.fileName || 'sponsorship-proposal.pdf'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="lg:hidden mb-4 flex items-center justify-between gap-3 rounded-xl bg-primary/15 hover:bg-primary/25 border-2 border-primary/60 px-3.5 py-2.5 text-xs font-mono font-bold text-primary transition-all"
+                >
+                  <span className="truncate">📄 {proposal.fileName || 'Sponsorship Proposal (PDF)'}</span>
+                  <span className="inline-flex items-center gap-1 shrink-0 rounded-lg bg-primary text-black px-2.5 py-1 text-[10px] font-extrabold uppercase">
+                    <FileDown className="w-3.5 h-3.5" /> Download
+                  </span>
+                </a>
+              )}
 
               {success ? (
                 /* ===== Success ===== */

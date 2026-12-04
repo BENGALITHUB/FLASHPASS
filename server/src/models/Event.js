@@ -245,6 +245,12 @@ const eventSchema = new mongoose.Schema({
     seatingArrangement: { type: String, trim: true, default: 'Seated and Standing' },
     ticketsNeededFor: { type: String, trim: true, default: 'Ages 3 & Above' }
   },
+  // 12. Optional Sponsorship Proposal PDF (static/external URL or uploaded PDF dataUrl)
+  sponsorshipProposal: {
+    url: { type: String, trim: true, default: '' },
+    dataUrl: { type: String, default: '' },
+    fileName: { type: String, trim: true, default: '' }
+  },
   status: {
     type: String,
     // ARCHIVED: hidden from the public and closed to sales, records kept.

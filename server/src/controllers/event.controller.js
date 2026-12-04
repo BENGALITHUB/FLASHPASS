@@ -6,6 +6,16 @@ import { PASS_STATUS, SCAN_RESULTS } from '../constants/index.js';
 import { calculatePassValidity, getCurrentEventDay } from '../utils/date.utils.js';
 import { successResponse, errorResponse } from '../utils/response.utils.js';
 
+const formatPublicProposal = (ev) => {
+  const sp = ev?.sponsorshipProposal;
+  if (!sp?.url && !sp?.dataUrl) return null;
+  return {
+    available: true,
+    fileName: sp.fileName || `${ev.eventId}-sponsorship-proposal.pdf`,
+    url: sp.url || `/api/v1/events/${encodeURIComponent(ev.eventId)}/sponsorship-proposal`
+  };
+};
+
 /**
  * GET /api/v1/event/all
  * Returns all active public events for the landing page showcase
@@ -44,6 +54,7 @@ export const getAllPublicEvents = async (req, res) => {
         cardDisplay: ev.cardDisplay || { showDays: true, showDailyCap: false, showTiers: false, customFields: [] },
         cardTemplate: ev.cardTemplate || null,
         eventGuide: ev.eventGuide || null,
+        sponsorshipProposal: formatPublicProposal(ev),
         paymentGateway: {
           provider: ev.paymentGateway?.provider || 'PAYU',
           enabled: ev.paymentGateway?.enabled !== false
@@ -143,11 +154,46 @@ export const getEventInfo = async (req, res) => {
         provider: event?.paymentGateway?.provider || 'PAYU',
         enabled: event?.paymentGateway?.enabled !== false
       },
-      // 8. Ambassador details
+      // 8. Sponsorship Proposal PDF (if configured for this event)
+      sponsorshipProposal: formatPublicProposal(event),
+      // 9. Ambassador details
       ambassador
     });
   } catch (error) {
     return errorResponse(res, error.message, 'EVENT_INFO_ERROR', 500);
+  }
+};
+
+/**
+ * GET /api/v1/events/:eventId/sponsorship-proposal
+ * Serves uploaded PDF dataUrl or redirects to static/external proposal URL.
+ */
+export const downloadSponsorshipProposal = async (req, res) => {
+  try {
+    const eventId = String(req.params.eventId || '').trim().toLowerCase();
+    const event = await Event.findOne({ eventId }).select('eventId sponsorshipProposal').lean();
+    const sp = event?.sponsorshipProposal;
+    if (!sp?.url && !sp?.dataUrl) {
+      return errorResponse(res, 'Sponsorship proposal not available for this event', 'PROPOSAL_NOT_FOUND', 404);
+    }
+
+    if (sp.url) {
+      return res.redirect(sp.url);
+    }
+
+    const match = String(sp.dataUrl || '').match(/^data:application\/pdf;base64,(.+)$/i);
+    if (!match) {
+      return errorResponse(res, 'Invalid sponsorship proposal PDF', 'INVALID_PROPOSAL', 404);
+    }
+
+    const pdfBuffer = Buffer.from(match[1], 'base64');
+    const safeName = (sp.fileName || `${event.eventId}-sponsorship-proposal.pdf`).replace(/[^a-zA-Z0-9._-]/g, '_');
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
+    res.setHeader('Content-Length', pdfBuffer.length);
+    return res.send(pdfBuffer);
+  } catch (error) {
+    return errorResponse(res, error.message, 'PROPOSAL_DOWNLOAD_ERROR', 500);
   }
 };
 

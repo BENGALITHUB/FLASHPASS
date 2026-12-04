@@ -237,6 +237,14 @@ export default function AdminDashboardPage() {
       petFriendly: 'No',
       seatingArrangement: 'Seated and Standing',
       ticketsNeededFor: 'Ages 3 & Above'
+    },
+    sponsorshipProposal: {
+      url: '',
+      dataUrl: '',
+      fileName: '',
+      hasUploadedFile: false,
+      downloadUrl: '',
+      clear: false
     }
   });
 
@@ -441,6 +449,14 @@ export default function AdminDashboardPage() {
             petFriendly: data.settings.eventGuide?.petFriendly || 'No',
             seatingArrangement: data.settings.eventGuide?.seatingArrangement || 'Seated and Standing',
             ticketsNeededFor: data.settings.eventGuide?.ticketsNeededFor || 'Ages 3 & Above'
+          },
+          sponsorshipProposal: {
+            url: data.settings.sponsorshipProposal?.url || '',
+            dataUrl: '',
+            fileName: data.settings.sponsorshipProposal?.fileName || '',
+            hasUploadedFile: Boolean(data.settings.sponsorshipProposal?.hasUploadedFile),
+            downloadUrl: data.settings.sponsorshipProposal?.downloadUrl || '',
+            clear: false
           }
         });
 
@@ -617,7 +633,16 @@ export default function AdminDashboardPage() {
         gateCloseTime: settingsForm.gateCloseTime,
         cardDisplay: settingsForm.cardDisplay,
         cardTemplate: settingsForm.cardTemplate,
-        eventGuide: settingsForm.eventGuide
+        eventGuide: settingsForm.eventGuide,
+        sponsorshipProposal: settingsForm.sponsorshipProposal?.clear
+          ? { clear: true }
+          : settingsForm.sponsorshipProposal?.dataUrl
+            ? { dataUrl: settingsForm.sponsorshipProposal.dataUrl, fileName: settingsForm.sponsorshipProposal.fileName }
+            : {
+                url: settingsForm.sponsorshipProposal?.url || '',
+                fileName: settingsForm.sponsorshipProposal?.fileName || '',
+                keepExisting: Boolean(settingsForm.sponsorshipProposal?.hasUploadedFile)
+              }
       }, adminPin);
 
       alert('Event settings & CMS updated successfully!');
@@ -3627,6 +3652,109 @@ export default function AdminDashboardPage() {
                             />
                           </div>
                         ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Card 4b: Sponsorship Proposal PDF (Per-event) */}
+                  <div className="p-5 rounded-3xl bg-surface border-2 border-border shadow-[4px_4px_0_#000] space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h4 className="font-comic text-lg text-primary flex items-center gap-2">
+                          <span>📄 SPONSORSHIP PROPOSAL PDF (PER EVENT)</span>
+                        </h4>
+                        <p className="text-[11px] font-mono text-text-muted">
+                          Upload a PDF brochure (max 4 MB) or paste a PDF link so sponsors can download it from this event&apos;s Sponsor section.
+                        </p>
+                      </div>
+                      {(settingsForm.sponsorshipProposal?.downloadUrl || settingsForm.sponsorshipProposal?.url || settingsForm.sponsorshipProposal?.dataUrl) && !settingsForm.sponsorshipProposal?.clear && (
+                        <div className="flex items-center gap-2">
+                          {settingsForm.sponsorshipProposal?.downloadUrl && (
+                            <a
+                              href={settingsForm.sponsorshipProposal.downloadUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-3 py-1.5 rounded-xl bg-primary/15 border border-primary/50 text-primary font-mono text-[11px] font-bold hover:bg-primary/25 transition-all"
+                            >
+                              Preview / Download PDF
+                            </a>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setSettingsForm({
+                              ...settingsForm,
+                              sponsorshipProposal: { url: '', dataUrl: '', fileName: '', hasUploadedFile: false, downloadUrl: '', clear: true }
+                            })}
+                            className="px-3 py-1.5 rounded-xl bg-danger/15 border border-danger/50 text-danger font-mono text-[11px] font-bold hover:bg-danger/25 transition-all cursor-pointer"
+                          >
+                            Remove PDF
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-[11px] font-mono text-text-muted uppercase mb-1">Upload PDF File (max 4 MB)</label>
+                        <input
+                          type="file"
+                          accept="application/pdf"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            if (file.type !== 'application/pdf') {
+                              alert('Please select a PDF file.');
+                              e.target.value = '';
+                              return;
+                            }
+                            if (file.size > 4 * 1024 * 1024) {
+                              alert('PDF must be 4 MB or smaller.');
+                              e.target.value = '';
+                              return;
+                            }
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                              setSettingsForm((prev) => ({
+                                ...prev,
+                                sponsorshipProposal: {
+                                  url: '',
+                                  dataUrl: String(reader.result || ''),
+                                  fileName: file.name,
+                                  hasUploadedFile: true,
+                                  downloadUrl: '',
+                                  clear: false
+                                }
+                              }));
+                            };
+                            reader.readAsDataURL(file);
+                          }}
+                          className="w-full bg-surface-2 border border-border rounded-xl px-3 py-2 font-mono text-xs text-text file:mr-3 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:bg-primary file:text-black file:font-bold file:text-[11px] cursor-pointer"
+                        />
+                        {settingsForm.sponsorshipProposal?.fileName && !settingsForm.sponsorshipProposal?.clear && (
+                          <span className="mt-1.5 block text-[11px] font-mono text-success">
+                            Attached: {settingsForm.sponsorshipProposal.fileName}
+                            {settingsForm.sponsorshipProposal.dataUrl ? ' (ready to save — click Save Settings below)' : ''}
+                          </span>
+                        )}
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-mono text-text-muted uppercase mb-1">Or Paste PDF URL (Optional)</label>
+                        <input
+                          type="text"
+                          placeholder="https://... or /events/.../sponsorship-proposal.pdf"
+                          value={settingsForm.sponsorshipProposal?.url || ''}
+                          onChange={(e) => setSettingsForm({
+                            ...settingsForm,
+                            sponsorshipProposal: {
+                              ...settingsForm.sponsorshipProposal,
+                              url: e.target.value,
+                              dataUrl: '',
+                              hasUploadedFile: false,
+                              clear: false
+                            }
+                          })}
+                          className="w-full bg-surface-2 border border-border rounded-xl px-3 py-2 font-mono text-xs text-text"
+                        />
                       </div>
                     </div>
                   </div>
