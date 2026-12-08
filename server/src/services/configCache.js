@@ -25,7 +25,8 @@ export async function getCachedEvent(eventId) {
   const key = eventId || 'comics-carnival';
   const hit = eventEntries.get(key);
   if (hit && hit.expires > Date.now()) return hit.value;
-  const value = await Event.findOne({ eventId: key });
+  // The uploaded sponsorship PDF (base64, can be MBs) is never needed at the gate
+  const value = await Event.findOne({ eventId: key }, '-sponsorshipProposal.dataUrl');
   eventEntries.set(key, { value, expires: Date.now() + TTL_MS });
   return value;
 }

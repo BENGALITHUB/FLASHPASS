@@ -60,7 +60,7 @@ export const validateCoupon = async (req, res) => {
       return errorResponse(res, 'Coupon code is required', 'MISSING_CODE', 400);
     }
 
-    const event = eventId ? await Event.findOne({ eventId: String(eventId).trim().toLowerCase() }) : null;
+    const event = eventId ? await Event.findOne({ eventId: String(eventId).trim().toLowerCase() }, '-sponsorshipProposal.dataUrl') : null;
     if (!event) {
       return errorResponse(res, 'Event not found', 'NOT_FOUND', 404);
     }
@@ -143,7 +143,7 @@ export const createOrder = async (req, res) => {
 
     // Every order is for a named event that exists; there is no default event to fall back on.
     const targetEventId = eventId ? String(eventId).trim().toLowerCase() : '';
-    const event = targetEventId ? await Event.findOne({ eventId: targetEventId }) : null;
+    const event = targetEventId ? await Event.findOne({ eventId: targetEventId }, '-sponsorshipProposal.dataUrl') : null;
     if (!event) {
       return errorResponse(res, 'This event is not on sale. Pick an event from the home page.', 'EVENT_NOT_FOUND', 400);
     }
@@ -388,7 +388,7 @@ export const getOrderStatus = async (req, res) => {
       if (outcome === 'PAID') order = await Order.findOne({ orderId });
     }
 
-    const event = await Event.findOne({ eventId: order.eventId || 'comics-carnival' });
+    const event = await Event.findOne({ eventId: order.eventId || 'comics-carnival' }, '-sponsorshipProposal.dataUrl');
 
     let passData = null;
     let groupPasses = [];
@@ -538,7 +538,7 @@ export const verifyGatewayPayment = async (req, res) => {
       });
     }
 
-    const event = await Event.findOne({ eventId: order.eventId || 'comics-carnival' });
+    const event = await Event.findOne({ eventId: order.eventId || 'comics-carnival' }, '-sponsorshipProposal.dataUrl');
     const targetProvider = (provider || event?.paymentGateway?.provider || 'RAZORPAY').toUpperCase();
 
     // An order becomes PAID here only with proof from the gateway.
@@ -637,7 +637,7 @@ export const getOrderPayUParams = async (req, res) => {
       return errorResponse(res, 'Order is already paid', 'ALREADY_PAID', 400);
     }
 
-    const event = await Event.findOne({ eventId: order.eventId || 'comics-carnival' });
+    const event = await Event.findOne({ eventId: order.eventId || 'comics-carnival' }, '-sponsorshipProposal.dataUrl');
 
     const payuData = generatePayUParams({
       orderId: order.orderId,
@@ -686,7 +686,7 @@ export const handlePayUCallback = async (req, res) => {
       console.error(`[PAYU] Callback for unknown order ${txnid}`);
       return res.redirect(`${clientUrl}/?error=invalid_payu_callback`);
     }
-    const event = await Event.findOne({ eventId: existingOrder.eventId || 'comics-carnival' });
+    const event = await Event.findOne({ eventId: existingOrder.eventId || 'comics-carnival' }, '-sponsorshipProposal.dataUrl');
 
     // 2. Verify Hash
     const { isValid, receivedHash } = verifyPayUResponseHash(data, event);

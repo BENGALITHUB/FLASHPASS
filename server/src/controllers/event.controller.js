@@ -6,9 +6,21 @@ import { PASS_STATUS, SCAN_RESULTS } from '../constants/index.js';
 import { calculatePassValidity, getCurrentEventDay } from '../utils/date.utils.js';
 import { successResponse, errorResponse } from '../utils/response.utils.js';
 
-const formatPublicProposal = (ev) => {
+// An uploaded proposal PDF is kept inside the event as base64 (up to a few MB).
+// Public pages never need those bytes, only whether a file exists, so they are
+// left out of these reads and checked with a separate tiny query.
+const WITHOUT_PROPOSAL_BYTES = '-sponsorshipProposal.dataUrl';
+
+async function eventIdsWithUploadedProposal(eventIds) {
+  if (!eventIds.length) return new Set();
+  const rows = await Event.find({ eventId: { $in: eventIds }, 'sponsorshipProposal.dataUrl': { $gt: '' } })
+    .select('eventId').lean();
+  return new Set(rows.map(r => r.eventId));
+}
+
+const formatPublicProposal = (ev, hasUploadedPdf = false) => {
   const sp = ev?.sponsorshipProposal;
-  if (!sp?.url && !sp?.dataUrl) return null;
+  if (!sp?.url && !hasUploadedPdf) return null;
   return {
     available: true,
     fileName: sp.fileName || `${ev.eventId}-sponsorship-proposal.pdf`,
@@ -23,7 +35,8 @@ const formatPublicProposal = (ev) => {
 export const getAllPublicEvents = async (req, res) => {
   try {
     // Only events the super admin created are listed; none is made up when the list is empty.
-    const events = await Event.find({ status: 'ACTIVE' }).sort({ createdAt: -1 });
+    const events = await Event.find({ status: 'ACTIVE' }, WITHOUT_PROPOSAL_BYTES).sort({ createdAt: -1 });
+    const withPdf = await eventIdsWithUploadedProposal(events.map(ev => ev.eventId));
 
     const formatted = events.map(ev => {
       const basePrice = ev.basePricePaise || 5000;
@@ -54,7 +67,7 @@ export const getAllPublicEvents = async (req, res) => {
         cardDisplay: ev.cardDisplay || { showDays: true, showDailyCap: false, showTiers: false, customFields: [] },
         cardTemplate: ev.cardTemplate || null,
         eventGuide: ev.eventGuide || null,
-        sponsorshipProposal: formatPublicProposal(ev),
+        sponsorshipProposal: formatPublicProposal(ev, withPdf.has(ev.eventId)),
         paymentGateway: {
           provider: ev.paymentGateway?.provider || 'PAYU',
           enabled: ev.paymentGateway?.enabled !== false
@@ -77,11 +90,14 @@ export const getEventInfo = async (req, res) => {
     const { eventId, ref } = req.query;
     let event = null;
     if (eventId) {
-      event = await Event.findOne({ eventId: String(eventId).trim().toLowerCase() });
+      event = await Event.findOne({ eventId: String(eventId).trim().toLowerCase() }, WITHOUT_PROPOSAL_BYTES);
     }
     if (!event) {
-      event = await Event.findOne({ status: 'ACTIVE' }).sort({ createdAt: -1 });
+      event = await Event.findOne({ status: 'ACTIVE' }, WITHOUT_PROPOSAL_BYTES).sort({ createdAt: -1 });
     }
+    const hasUploadedPdf = event
+      ? (await eventIdsWithUploadedProposal([event.eventId])).has(event.eventId)
+      : false;
 
     const settings = await AdminSettings.getSettings();
     const eventName = event ? event.name : settings.eventName;
@@ -155,7 +171,7 @@ export const getEventInfo = async (req, res) => {
         enabled: event?.paymentGateway?.enabled !== false
       },
       // 8. Sponsorship Proposal PDF (if configured for this event)
-      sponsorshipProposal: formatPublicProposal(event),
+      sponsorshipProposal: formatPublicProposal(event, hasUploadedPdf),
       // 9. Ambassador details
       ambassador
     });

@@ -9,7 +9,12 @@
  * - API calls are never cached here. The pass page keeps its own copy of the
  *   pass in localStorage and draws the QR on the phone.
  */
-const VERSION = 'flashpass-v5';
+const VERSION = 'flashpass-v6';
+
+// Staff-only pages are big (admin ~275 kB, gate scanner ~350 kB) and a buyer's
+// phone never opens them. Don't pre-download them in the background; staff
+// devices still cache them the first time those pages are opened.
+const STAFF_ONLY = /\/assets\/(AdminDashboardPage|GateScannerPage|BoxOfficePOSPage|StaffLoginPage)-/;
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 const FONTS = `${VERSION}-fonts`;
@@ -21,7 +26,7 @@ async function cacheAssetsOf(html) {
   const ensure = async (u) => {
     if (!(await assets.match(u, { ignoreVary: true }))) await assets.add(u).catch(() => {});
   };
-  const entry = [...new Set(html.match(/\/assets\/[^"'\s)]+/g) || [])];
+  const entry = [...new Set(html.match(/\/assets\/[^"'\s)]+/g) || [])].filter(u => !STAFF_ONLY.test(u));
   await Promise.all(entry.map(ensure));
 
   // Pages are separate files (pass page, checkout, ...), and they load more
@@ -35,7 +40,7 @@ async function cacheAssetsOf(html) {
       const code = res ? await res.text() : '';
       for (const m of code.match(/assets\/[\w.-]+\.(?:js|css)/g) || []) {
         const url = `/${m}`;
-        if (seen.has(url)) continue;
+        if (seen.has(url) || STAFF_ONLY.test(url)) continue;
         seen.add(url);
         await ensure(url);
         if (url.endsWith('.js')) next.push(url);

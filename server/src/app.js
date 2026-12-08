@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import compression from 'compression';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -30,6 +31,9 @@ if (process.env.TRUST_PROXY) {
 app.use(helmet({
   contentSecurityPolicy: false // Allow inline scripts/styles for client-side builds
 }));
+// gzip JSON, JS, CSS and HTML (the JS/CSS bundle shrinks ~70%). Works with or
+// without nginx in front; nginx passes already-compressed responses through.
+app.use(compression());
 app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:3000',
   credentials: true
@@ -72,6 +76,10 @@ if (fs.existsSync(clientDistPath)) {
         res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
       } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else if (/\.(png|jpe?g|webp|svg|ico|pdf|webmanifest)$/i.test(filePath)) {
+        // Images/logos/PDFs keep their names when replaced: cache for an hour,
+        // then refresh in the background so a new upload shows up within a day at most
+        res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
       }
     }
   }));
