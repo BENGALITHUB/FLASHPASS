@@ -428,58 +428,61 @@ export default function LandingPage() {
         <span className="pointer-events-none absolute right-24 -bottom-3 h-5 w-5 translate-x-1/2 rounded-full border-[3px] border-black bg-bg" aria-hidden="true" />
       </button>
 
-      {/* Everything else, kept small: comic sticker buttons, each in its own colour */}
-      <div className={`grid gap-2.5 lg:max-w-xl ${groupBookingOff ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'}`}>
+      {/* Everything else, kept smaller than Book Pass but loud: solid colour comic stickers */}
+      <div className={`grid gap-3 lg:max-w-xl ${groupBookingOff ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'}`}>
         {[
-          { icon: HeartHandshake, label: 'Sponsor', color: '#FF2E88', onClick: () => handleOpenInquiry('SPONSOR') },
-          { icon: Store, label: 'Stall', color: '#34D399', onClick: () => handleOpenInquiry('STALL') },
-          !groupBookingOff && { icon: Users, label: 'Group', color: '#22D3EE', onClick: () => setLeadType('GROUP') },
-          { icon: Rocket, label: 'Host event', short: 'Host', color: '#F59E0B', onClick: () => navigate('/organizers') }
-        ].filter(Boolean).map(({ icon: Icon, label, short, color, onClick }) => (
+          { icon: HeartHandshake, label: 'Sponsor', sub: 'Brand reach', color: '#FF2E88', tilt: '-rotate-2', onClick: () => handleOpenInquiry('SPONSOR') },
+          { icon: Store, label: 'Stall', sub: 'Sell merch', color: '#22E58B', tilt: 'rotate-1', onClick: () => handleOpenInquiry('STALL') },
+          !groupBookingOff && { icon: Users, label: 'Group', sub: 'Squad deals', color: '#22D3EE', tilt: '-rotate-1', onClick: () => setLeadType('GROUP') },
+          { icon: Rocket, label: 'Host event', short: 'Host', sub: 'Your event', color: '#FF9F1C', tilt: 'rotate-2', onClick: () => navigate('/organizers') }
+        ].filter(Boolean).map(({ icon: Icon, label, short, sub, color, tilt, onClick }) => (
           <button
             key={label}
             type="button"
             onClick={onClick}
-            className="group inline-flex min-w-0 min-h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-black px-1.5 font-comic text-base tracking-wide transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0.5"
-            style={{
-              color,
-              background: `linear-gradient(145deg, ${color}38, ${color}0d 55%, #14142a)`,
-              boxShadow: `3px 3px 0 #000, inset 0 0 0 1px ${color}66, 0 0 22px -8px ${color}`
-            }}
+            className={`group relative min-w-0 overflow-hidden rounded-2xl border-[3px] border-black px-1.5 py-2 text-black shadow-[4px_4px_0_#000] transition-all duration-200 ${tilt} hover:rotate-0 hover:-translate-y-1 hover:shadow-[6px_6px_0_#000] active:translate-y-0.5 active:shadow-[2px_2px_0_#000]`}
+            style={{ background: `linear-gradient(160deg, ${color}, ${color} 55%, color-mix(in srgb, ${color} 70%, #000))` }}
           >
+            {/* halftone dots + shine, like a printed sticker */}
             <span
-              className="grid h-6 w-6 shrink-0 place-items-center rounded-lg border-2 border-black transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-110"
-              style={{ background: color }}
-            >
-              <Icon className="w-3.5 h-3.5 text-black" strokeWidth={2.5} />
+              className="pointer-events-none absolute inset-0 opacity-25"
+              style={{ backgroundImage: 'radial-gradient(#000 1px, transparent 1.2px)', backgroundSize: '6px 6px' }}
+              aria-hidden="true"
+            />
+            <span className="pointer-events-none absolute -left-1/2 top-0 h-full w-1/2 -skew-x-12 bg-white/40 transition-transform duration-500 group-hover:translate-x-[300%]" aria-hidden="true" />
+            <span className="relative flex flex-col items-center leading-none">
+              <span className="flex items-center gap-1.5 whitespace-nowrap font-comic text-lg tracking-wide">
+                <Icon className="w-[18px] h-[18px] shrink-0 transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-110" strokeWidth={2.75} />
+                {short ? (
+                  <>
+                    <span className="min-[400px]:hidden">{short}</span>
+                    <span className="hidden min-[400px]:inline">{label}</span>
+                  </>
+                ) : label}
+              </span>
+              <span className="mt-1 whitespace-nowrap font-mono text-[9px] font-extrabold uppercase tracking-wider text-black/70">{sub}</span>
             </span>
-            {short ? (
-              <>
-                <span className="min-[400px]:hidden">{short}</span>
-                <span className="hidden min-[400px]:inline">{label}</span>
-              </>
-            ) : label}
           </button>
         ))}
       </div>
 
-      {/* Trust row: three promises, each icon in a soft glow */}
-      <div className="grid grid-cols-3 divide-x divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-gradient-to-r from-primary/[0.07] via-white/[0.02] to-info/[0.07] lg:max-w-xl">
+      {/* Trust row: three promises with solid colour badges */}
+      <div className="grid grid-cols-3 divide-x-2 divide-dashed divide-white/15 overflow-hidden rounded-2xl border-2 border-white/15 bg-[#12122a]/90 shadow-[4px_4px_0_#000] lg:max-w-xl">
         {[
           [Zap, '30 sec', 'checkout', '#FFD60A'],
-          [Lock, 'Secure', 'UPI pay', '#34D399'],
+          [Lock, 'Secure', 'UPI pay', '#22E58B'],
           [WifiOff, 'Offline', 'pass works', '#22D3EE']
         ].map(([Icon, title, sub, c]) => (
-          <div key={title} className="flex items-center justify-center gap-2 px-1 py-2">
+          <div key={title} className="flex items-center justify-center gap-2 px-1 py-2.5">
             <span
-              className="grid h-7 w-7 shrink-0 place-items-center rounded-full"
-              style={{ background: `${c}1f`, boxShadow: `0 0 14px -3px ${c}aa, inset 0 0 0 1px ${c}55` }}
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-black"
+              style={{ background: c, boxShadow: `0 0 16px -2px ${c}` }}
             >
-              <Icon className="w-3.5 h-3.5" style={{ color: c }} />
+              <Icon className="w-4 h-4 text-black" strokeWidth={2.75} />
             </span>
             <span className="min-w-0 leading-none">
-              <span className="block font-comic text-[15px] tracking-wide text-white">{title}</span>
-              <span className="mt-0.5 block truncate font-mono text-[9px] font-bold uppercase tracking-wider text-text-muted">{sub}</span>
+              <span className="block font-comic text-base tracking-wide" style={{ color: c }}>{title}</span>
+              <span className="mt-0.5 block truncate font-mono text-[9px] font-bold uppercase tracking-wider text-white/70">{sub}</span>
             </span>
           </div>
         ))}
