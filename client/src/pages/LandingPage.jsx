@@ -309,14 +309,24 @@ export default function LandingPage() {
   const featuredDates = featured ? formatDateRange(featured.eventDays) : null;
   const groupBookingOff = eventData?.eventId === 'kolkata-comics-karnival-7-0';
   const hasAnnouncements = eventData?.liveAnnouncements?.length > 0;
-  const scrollToEvents = () => document.getElementById('live-events')?.scrollIntoView({ behavior: 'smooth' });
-  // One event on sale: straight to checkout. Several (or sales paused): show the cards.
-  const heroBookDirect = allEvents.length === 1 && featured?.onlineSalesEnabled !== false;
-  const heroBook = () => {
-    if (!heroBookDirect) return scrollToEvents();
-    const tier = featuredPrice.soloTier ? `&tier=${featuredPrice.soloTier.tierId}` : '';
-    navigate(`/buy?eventId=${featured.eventId}${tier}${affiliateCode ? `&ref=${affiliateCode}` : ''}`);
+  const multiEvents = allEvents.length > 1;
+  const fromPrice = allEvents.length ? Math.min(...allEvents.map((e) => eventPrice(e).totalAmountNum)) : 0;
+  const fromPriceLabel = fromPrice % 1 ? fromPrice.toFixed(2) : String(fromPrice);
+  // Take the visitor to an event's ticket card (or the whole list) and make the card glow for a
+  // moment, so it's obvious where they landed. Booking itself happens on the card.
+  const goToEventCard = (eventId) => {
+    const card = eventId ? document.getElementById(`event-${eventId}`) : null;
+    const target = card || document.getElementById('live-events');
+    if (!target) return;
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (card) {
+      card.classList.remove('card-spotlight');
+      void card.offsetWidth; // restart the animation on repeat clicks
+      card.classList.add('card-spotlight');
+      setTimeout(() => card.classList.remove('card-spotlight'), 2800);
+    }
   };
+  const heroBook = () => goToEventCard(multiEvents ? null : featured?.eventId);
 
   // Same hero on every screen; desktop adds the longer FlashPass paragraph and larger type
   const heroContent = (
@@ -388,9 +398,13 @@ export default function LandingPage() {
           <span className="min-w-0 flex-1 px-4 py-3">
             <span className="flex items-center gap-2 font-comic text-[1.75rem] lg:text-[2.1rem] leading-none tracking-wide">
               <Ticket className="w-6 h-6 shrink-0 -rotate-12" />
-              {heroBookDirect ? 'BOOK PASS' : allEvents.length > 1 ? `${allEvents.length} LIVE EVENTS` : 'SEE EVENTS'}
+              {multiEvents ? `${allEvents.length} EVENTS LIVE` : featured ? 'BOOK PASS' : 'SEE EVENTS'}
             </span>
-            {featured && (featuredDates || featured.venue) && (
+            {multiEvents ? (
+              <span className="mt-1.5 block truncate font-mono text-[10px] font-bold uppercase tracking-wide text-black/70">
+                {allEvents.map((e) => e.name).join(' · ')}
+              </span>
+            ) : featured && (featuredDates || featured.venue) && (
               <span className="mt-1.5 flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wide text-black/70">
                 {featuredDates && <><Calendar className="w-3 h-3 shrink-0" /><span className="shrink-0">{featuredDates}</span></>}
                 {featured.venue && <><MapPin className="ml-1 w-3 h-3 shrink-0" /><span className="truncate">{featured.venue}</span></>}
@@ -399,10 +413,10 @@ export default function LandingPage() {
           </span>
           <span className="my-2 border-l-2 border-dashed border-black/40" aria-hidden="true" />
           <span className="flex w-24 shrink-0 flex-col items-center justify-center bg-black/10">
-            {heroBookDirect ? (
+            {featured ? (
               <>
-                <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-black/70">per pass</span>
-                <span className="font-comic text-[2rem] leading-none">₹{featuredPrice.priceLabel}</span>
+                <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-black/70">{multiEvents ? 'from' : 'per pass'}</span>
+                <span className="font-comic text-[2rem] leading-none">₹{multiEvents ? fromPriceLabel : featuredPrice.priceLabel}</span>
               </>
             ) : (
               <ArrowRight className="w-7 h-7" />
@@ -610,24 +624,34 @@ export default function LandingPage() {
           {heroContent}
 
           {/* Quick Direct Pass Buttons for Multiple Running Events */}
-          {allEvents.length > 1 && (
-            <div className="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
-              <span className="text-xs font-mono font-bold text-text-muted flex items-center gap-1">
-                <Flame className="w-3.5 h-3.5 text-accent" /> Active Events:
+          {multiEvents && (
+            <div className="pt-4 max-w-2xl mx-auto lg:mx-0 text-left">
+              <span className="mb-2 flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-text-muted">
+                <Flame className="w-3.5 h-3.5 text-accent" /> Pick your event
               </span>
-              {allEvents.map((ev, i) => (
-                <button
-                  key={ev.eventId || i}
-                  type="button"
-                  onClick={() => navigate(`/buy?eventId=${ev.eventId}${affiliateCode ? `&ref=${affiliateCode}` : ''}`)}
-                  className="px-3.5 py-1.5 rounded-xl bg-surface-2 hover:bg-surface border-2 border-border hover:border-primary text-xs font-mono font-bold text-text hover:text-primary transition-all flex items-center gap-2 shadow-[2px_2px_0_#000] cursor-pointer group"
-                >
-                  <Ticket className="w-3.5 h-3.5 text-primary group-hover:rotate-12 transition-transform" />
-                  <span>{ev.name}</span>
-                  <span className="text-primary font-comic text-sm">₹{ev.totalPriceRupees || ev.basePriceRupees || '50'}</span>
-                  <span className="text-[10px] text-accent">Book Pass →</span>
-                </button>
-              ))}
+              {/* Swipe on phones, wrap on desktop; each opens that event's ticket card */}
+              <div className="-mx-4 px-4 lg:mx-0 lg:px-0 flex gap-2.5 overflow-x-auto lg:flex-wrap snap-x pb-1 [scrollbar-width:none]">
+                {allEvents.map((ev, i) => {
+                  const dates = formatDateRange(ev.eventDays);
+                  return (
+                    <button
+                      key={ev.eventId || i}
+                      type="button"
+                      onClick={() => goToEventCard(ev.eventId)}
+                      className="group snap-start shrink-0 flex items-stretch overflow-hidden rounded-xl border-2 border-border bg-surface-2 text-left shadow-[3px_3px_0_#000] transition-all hover:-translate-y-0.5 hover:border-primary cursor-pointer"
+                    >
+                      <span className="min-w-0 max-w-[12rem] px-3 py-2">
+                        <span className="block truncate font-comic text-base tracking-wide text-text group-hover:text-primary">{ev.name}</span>
+                        {dates && <span className="block font-mono text-[10px] font-bold uppercase text-text-muted">{dates}</span>}
+                      </span>
+                      <span className="flex items-center gap-1 border-l-2 border-dashed border-border bg-primary/10 px-3 font-comic text-lg text-primary">
+                        ₹{eventPrice(ev).priceLabel}
+                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>

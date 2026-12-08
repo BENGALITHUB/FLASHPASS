@@ -408,6 +408,16 @@ select:-webkit-autofill {
 }
 .kck-shine::after { transform: translateX(-130%) skewX(-20deg); }
 
+/* The ticket card a hero button just scrolled to: a yellow ring that flashes twice and fades
+   (starts after the smooth scroll has mostly arrived) */
+@keyframes card-spotlight {
+  0% { box-shadow: 0 0 0 0 rgba(255, 214, 10, 0); }
+  15%, 45% { box-shadow: 0 0 0 4px rgba(255, 214, 10, 0.95), 0 0 70px 12px rgba(255, 214, 10, 0.4); }
+  30% { box-shadow: 0 0 0 2px rgba(255, 214, 10, 0.5), 0 0 30px 4px rgba(255, 214, 10, 0.2); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 214, 10, 0), 0 0 0 0 rgba(255, 214, 10, 0); }
+}
+.card-spotlight { animation: card-spotlight 2.2s ease-out 0.45s both; }
+
 /* The river under the Howrah Bridge: swells flowing out from under it towards the viewer */
 @keyframes kck-toward {
   0% { transform: translateY(0) scaleX(0.4); opacity: 0; }

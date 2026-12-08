@@ -723,7 +723,11 @@ export default function EventShowcaseCard({ ev, index = 0, affiliateCode, onInqu
   }, []);
 
   return (
-    <article ref={cardRef} className="event-card relative group min-w-0">
+    <article
+      ref={cardRef}
+      id={!previewMode && ev.eventId ? `event-${ev.eventId}` : undefined}
+      className="event-card relative group min-w-0 rounded-[2rem]"
+    >
       {!previewMode && (
         <MobileBookingBar
           show={(pinBookingBar || inView) && !buttonVisible}
