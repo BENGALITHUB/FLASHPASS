@@ -58,7 +58,7 @@ function Bubble({ text, side, tone = 'default' }) {
   const tail = { default: 'bg-white', ok: 'bg-success', denied: 'bg-danger' };
   return (
     <div
-      className={`hero-bubble relative max-w-[170px] sm:max-w-[240px] ${tones[tone]} font-comic text-sm sm:text-lg leading-tight tracking-wide px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl border-[3px] border-black shadow-[4px_4px_0_#000]`}
+      className={`hero-bubble relative sm:whitespace-nowrap ${tones[tone]} font-comic text-xs sm:text-base lg:text-lg leading-tight tracking-wide px-3 py-1.5 lg:px-4 lg:py-2 rounded-2xl border-[3px] border-black shadow-[4px_4px_0_#000]`}
       style={{ transformOrigin: side === 'left' ? 'bottom right' : 'bottom left' }}
     >
       {text}
@@ -205,7 +205,7 @@ export default function AnimeHero3D({ onReady }) {
         {line && (
           <div
             key={line.id}
-            className={`absolute ${line.who === 'flash' ? 'top-[3%] left-[2%] sm:left-[6%]' : 'top-[10%] right-[2%] sm:right-[6%]'}`}
+            className={`absolute ${line.who === 'flash' ? 'top-[1%] left-[2%] sm:left-[6%] max-w-[32%] sm:max-w-none' : 'top-[1%] right-[2%] sm:right-[6%] max-w-[32%] sm:max-w-none'}`}
           >
             <Bubble text={line.text} side={line.who === 'flash' ? 'left' : 'right'} tone={line.tone} />
           </div>

@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { api } from '../services/api';
 import Header from '../components/common/Header';
-import EventShowcaseCard, { formatDateRange, useEventCountdown } from '../components/landing/EventShowcaseCard';
+import EventShowcaseCard, { formatDateRange } from '../components/landing/EventShowcaseCard';
 import { eventPrice, eventPriceText } from '../utils/eventPrice';
 import { stockInfo } from '../utils/stock';
 import Magnetic, { MagneticGlow } from '../components/common/Magnetic';
@@ -18,7 +18,7 @@ import { playSuccessChime } from '../utils/audioFeedback';
 import {
   Zap, Ticket, ShieldCheck, QrCode, Users, ArrowRight, Sparkles, Flame, CheckCircle2, HelpCircle,
   ChevronRight, Radio, Megaphone, X, Building2, Store, Phone, Send, Check, HeartHandshake, Tag,
-  Rocket, Mail, MessageCircle, FileText, Lock, WifiOff, Calendar, MapPin, Timer
+  Rocket, Mail, MessageCircle, FileText, Lock, WifiOff, Calendar, MapPin
 } from 'lucide-react';
 
 // three.js is heavy — load the 3D mascot in its own chunk
@@ -111,8 +111,6 @@ export default function LandingPage() {
   const [allEvents, setAllEvents] = useState([]);
   // false until the event list request settles, so cards show placeholders instead of "no events"
   const [eventsLoaded, setEventsLoaded] = useState(false);
-  // Real platform-wide pass count from /event/stats (null until loaded or if the request fails)
-  const [passesBooked, setPassesBooked] = useState(null);
   const [tearing, setTearing] = useState(false);
   // A still image of the 3D scene shows at once; it fades out when the real
   // scene (three.js, a large download) has drawn its first frame
@@ -272,10 +270,6 @@ export default function LandingPage() {
       })
       .catch(err => console.error('Failed to load all events', err))
       .finally(() => setEventsLoaded(true));
-
-    api.getPublicStats()
-      .then((s) => setPassesBooked(Number(s?.passesIssued) || 0))
-      .catch(() => {});
   }, []);
 
   // Auto-cycle announcements if multiple exist
@@ -402,10 +396,8 @@ export default function LandingPage() {
     setTimeout(() => setTearing(false), 1500);
   };
 
-  // Live signals above the Book button: countdown, real booking count, and low stock
-  const heroCountdown = useEventCountdown(featured?.eventDays || []);
+  // Low stock warning above the Book button
   const featuredStock = featuredPrice?.soloTier ? stockInfo(featuredPrice.soloTier.capacity, featuredPrice.soloTier.soldCount) : null;
-  const showBooked = passesBooked !== null && passesBooked >= 20;
 
   // Same hero on every screen; desktop adds the longer FlashPass paragraph and larger type
   const heroContent = (
@@ -466,24 +458,12 @@ export default function LandingPage() {
         ))}
       </div>
 
-      {/* Live signals: countdown, real booking count, low stock (each only when true) */}
-      {(heroCountdown || showBooked || featuredStock?.low) && (
-        <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wide">
-          {!multiEvents && heroCountdown && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-black bg-accent px-2.5 py-1 text-white shadow-[2px_2px_0_#000]">
-              <Timer className="w-3.5 h-3.5" /> {heroCountdown.label}
-            </span>
-          )}
-          {showBooked && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-primary/70 bg-surface-2 px-2.5 py-1 text-primary shadow-[2px_2px_0_#000]">
-              <Flame className="w-3.5 h-3.5 text-accent" /> {passesBooked.toLocaleString('en-IN')} passes booked
-            </span>
-          )}
-          {!multiEvents && featuredStock?.low && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-black bg-danger px-2.5 py-1 text-white shadow-[2px_2px_0_#000] animate-pulse">
-              Only {featuredStock.left} left!
-            </span>
-          )}
+      {/* Low stock warning: only when the single ticket type is running out */}
+      {!multiEvents && featuredStock?.low && (
+        <div className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wide">
+          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-black bg-danger px-2.5 py-1 text-white shadow-[2px_2px_0_#000] animate-pulse">
+            Only {featuredStock.left} left!
+          </span>
         </div>
       )}
 
