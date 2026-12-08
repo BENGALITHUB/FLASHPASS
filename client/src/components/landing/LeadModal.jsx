@@ -130,7 +130,7 @@ export default function LeadModal({ type, events = [], defaultEventId, onClose }
       <div className="relative w-full min-w-0 shrink-0 max-w-4xl my-auto" style={{ '--accent': cfg.a, '--accent-soft': cfg.soft }}>
         <div className="absolute -inset-3 rounded-[2.25rem] blur-2xl opacity-30" style={{ background: `linear-gradient(120deg, ${cfg.a}, ${cfg.b})` }} />
         <div className="relative rounded-[1.75rem] p-[2px] shadow-[10px_10px_0_#000]" style={{ background: `linear-gradient(135deg, ${cfg.a}, ${cfg.b} 60%, ${cfg.a})` }}>
-          <div className="relative rounded-[calc(1.75rem-2px)] bg-[#0D0D1A] overflow-hidden grid lg:grid-cols-[280px_minmax(0,1fr)]">
+          <div className="relative rounded-[calc(1.75rem-2px)] bg-[#0D0D1A] overflow-hidden grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)]">
             {/* Side panel */}
             <aside className="relative hidden lg:flex flex-col p-7 overflow-hidden border-r-2 border-dashed border-white/10">
               <div
@@ -169,7 +169,7 @@ export default function LeadModal({ type, events = [], defaultEventId, onClose }
             </aside>
 
             {/* Main */}
-            <div className="relative p-5 sm:p-7">
+            <div className="relative min-w-0 p-4 sm:p-7">
               <div className="flex items-start justify-between gap-3 mb-5">
                 <div>
                   <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: cfg.a }}>
@@ -236,7 +236,7 @@ export default function LeadModal({ type, events = [], defaultEventId, onClose }
                 <form onSubmit={handleSubmit} className="space-y-4">
                   {isPlatform ? (
                     <Field label="Event type" icon={CalendarDays} chevron>
-                      <select value={form.category} onChange={set('category')} className={`${inputCls} cursor-pointer appearance-none`}>
+                      <select value={form.category} onChange={set('category')} className={`${inputCls} pr-9 truncate cursor-pointer appearance-none`}>
                         {EVENT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                       </select>
                     </Field>
@@ -245,7 +245,7 @@ export default function LeadModal({ type, events = [], defaultEventId, onClose }
                       <select
                         value={eventId}
                         onChange={(e) => setEventId(e.target.value)}
-                        className={`${inputCls} font-bold cursor-pointer appearance-none`}
+                        className={`${inputCls} pr-9 truncate font-bold cursor-pointer appearance-none`}
                         style={{ color: cfg.a }}
                       >
                         {eventOptions.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}

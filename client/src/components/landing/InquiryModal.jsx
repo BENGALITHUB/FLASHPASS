@@ -30,9 +30,9 @@ export const inputCls =
 export function Field({ label, icon: Icon, required, children, hint, iconTop = false, chevron = false }) {
   return (
     <label className="block">
-      <span className="flex items-center justify-between mb-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-text-muted">
-        <span>{label}{required && <span style={{ color: 'var(--accent)' }}> *</span>}</span>
-        {hint && <span className="normal-case tracking-normal text-info">{hint}</span>}
+      <span className="flex items-center justify-between gap-2 mb-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-text-muted">
+        <span className="shrink-0">{label}{required && <span style={{ color: 'var(--accent)' }}> *</span>}</span>
+        {hint && <span className="min-w-0 truncate normal-case tracking-normal text-info">{hint}</span>}
       </span>
       <span className="relative block">
         <Icon className={`absolute left-3 w-4 h-4 text-text-muted pointer-events-none ${iconTop ? 'top-3.5' : 'top-1/2 -translate-y-1/2'}`} />
@@ -86,7 +86,7 @@ export default function InquiryModal({
           className="relative rounded-[1.75rem] p-[2px] shadow-[10px_10px_0_#000]"
           style={{ background: `linear-gradient(135deg, ${theme.a}, ${theme.b} 60%, ${theme.a})` }}
         >
-          <div className="relative rounded-[calc(1.75rem-2px)] bg-[#0D0D1A] overflow-hidden grid lg:grid-cols-[280px_minmax(0,1fr)]">
+          <div className="relative rounded-[calc(1.75rem-2px)] bg-[#0D0D1A] overflow-hidden grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)]">
             {/* ===== Side panel ===== */}
             <aside className="relative hidden lg:flex flex-col p-7 overflow-hidden border-r-2 border-dashed border-white/10">
               <div
@@ -150,7 +150,7 @@ export default function InquiryModal({
             </aside>
 
             {/* ===== Main ===== */}
-            <div className="relative p-5 sm:p-7">
+            <div className="relative min-w-0 p-4 sm:p-7">
               {/* Header */}
               <div className="flex items-start justify-between gap-3 mb-5">
                 <div>
@@ -268,18 +268,20 @@ export default function InquiryModal({
                   {/* Type switcher */}
                   <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-black/40 border border-white/10">
                     {[
-                      { key: 'SPONSOR', label: 'Sponsor / Ads / Promo', Icon: Building2, active: 'bg-primary text-black' },
-                      { key: 'STALL', label: 'Vendor stall', Icon: Store, active: 'bg-accent text-white' }
-                    ].map(({ key, label, Icon, active }) => (
+                      { key: 'SPONSOR', label: 'Sponsor / Ads / Promo', short: 'Sponsor / Ads', Icon: Building2, active: 'bg-primary text-black' },
+                      { key: 'STALL', label: 'Vendor stall', short: 'Vendor stall', Icon: Store, active: 'bg-accent text-white' }
+                    ].map(({ key, label, short, Icon, active }) => (
                       <button
                         key={key}
                         type="button"
                         onClick={() => setType(key)}
-                        className={`py-2.5 rounded-xl font-comic text-lg tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                        className={`min-w-0 py-2.5 px-2 rounded-xl font-comic text-base sm:text-lg tracking-wide whitespace-nowrap transition-all flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer ${
                           type === key ? `${active} shadow-[2px_2px_0_#000] border-2 border-black` : 'text-text-muted hover:text-white border-2 border-transparent'
                         }`}
                       >
-                        <Icon className="w-4 h-4" /> {label}
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span className="truncate sm:hidden">{short}</span>
+                        <span className="hidden sm:inline">{label}</span>
                       </button>
                     ))}
                   </div>
@@ -288,7 +290,7 @@ export default function InquiryModal({
                     <select
                       value={selectedEventId}
                       onChange={(e) => setSelectedEventId(e.target.value)}
-                      className={`${inputCls} font-bold cursor-pointer appearance-none`}
+                      className={`${inputCls} pr-9 truncate font-bold cursor-pointer appearance-none`}
                       style={{ color: theme.a }}
                     >
                       {eventOptions.map((o) => (
@@ -334,7 +336,7 @@ export default function InquiryModal({
                   {type === 'SPONSOR' ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <Field label="Sponsor / Ads / Promotion tier" icon={Crown} chevron>
-                        <select value={form.sponsorshipTier} onChange={set('sponsorshipTier')} className={`${inputCls} cursor-pointer appearance-none`}>
+                        <select value={form.sponsorshipTier} onChange={set('sponsorshipTier')} className={`${inputCls} pr-9 truncate cursor-pointer appearance-none`}>
                           <option value="TITLE_SPONSOR">👑 Title Sponsor (Main Stage Naming)</option>
                           <option value="POWERED_BY">⚡ Powered By Sponsor</option>
                           <option value="ASSOCIATE_SPONSOR">★ Associate Sponsor</option>
