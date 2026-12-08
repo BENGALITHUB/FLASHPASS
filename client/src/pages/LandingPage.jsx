@@ -428,21 +428,31 @@ export default function LandingPage() {
         <span className="pointer-events-none absolute right-24 -bottom-3 h-5 w-5 translate-x-1/2 rounded-full border-[3px] border-black bg-bg" aria-hidden="true" />
       </button>
 
-      {/* Everything else, kept small */}
+      {/* Everything else, kept small: comic sticker buttons, each in its own colour */}
       <div className={`grid gap-2.5 lg:max-w-xl ${groupBookingOff ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'}`}>
         {[
-          { icon: HeartHandshake, label: 'Sponsor', tone: 'border-accent/70 text-accent', onClick: () => handleOpenInquiry('SPONSOR') },
-          { icon: Store, label: 'Stall', tone: 'border-success/70 text-success', onClick: () => handleOpenInquiry('STALL') },
-          !groupBookingOff && { icon: Users, label: 'Group', tone: 'border-info/70 text-info', onClick: () => setLeadType('GROUP') },
-          { icon: Rocket, label: 'Host event', short: 'Host', tone: 'border-warning/70 text-warning', onClick: () => navigate('/organizers') }
-        ].filter(Boolean).map(({ icon: Icon, label, short, tone, onClick }) => (
+          { icon: HeartHandshake, label: 'Sponsor', color: '#FF2E88', onClick: () => handleOpenInquiry('SPONSOR') },
+          { icon: Store, label: 'Stall', color: '#34D399', onClick: () => handleOpenInquiry('STALL') },
+          !groupBookingOff && { icon: Users, label: 'Group', color: '#22D3EE', onClick: () => setLeadType('GROUP') },
+          { icon: Rocket, label: 'Host event', short: 'Host', color: '#F59E0B', onClick: () => navigate('/organizers') }
+        ].filter(Boolean).map(({ icon: Icon, label, short, color, onClick }) => (
           <button
             key={label}
             type="button"
             onClick={onClick}
-            className={`inline-flex min-w-0 min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 bg-surface-2/80 px-2 font-comic text-base tracking-wide shadow-[3px_3px_0_#000] transition-all active:translate-y-0.5 active:shadow-[1px_1px_0_#000] ${tone}`}
+            className="group inline-flex min-w-0 min-h-12 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-black px-1.5 font-comic text-base tracking-wide transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0.5"
+            style={{
+              color,
+              background: `linear-gradient(145deg, ${color}38, ${color}0d 55%, #14142a)`,
+              boxShadow: `3px 3px 0 #000, inset 0 0 0 1px ${color}66, 0 0 22px -8px ${color}`
+            }}
           >
-            <Icon className="w-4 h-4 shrink-0" />
+            <span
+              className="grid h-6 w-6 shrink-0 place-items-center rounded-lg border-2 border-black transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-110"
+              style={{ background: color }}
+            >
+              <Icon className="w-3.5 h-3.5 text-black" strokeWidth={2.5} />
+            </span>
             {short ? (
               <>
                 <span className="min-[400px]:hidden">{short}</span>
@@ -453,11 +463,26 @@ export default function LandingPage() {
         ))}
       </div>
 
-      {/* Trust row */}
-      <div className="flex items-center justify-between rounded-xl border border-white/10 bg-surface/60 px-3 py-2 lg:max-w-xl lg:text-[11px] font-mono text-[10px] font-bold uppercase tracking-wide text-text-muted">
-        <span className="inline-flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-primary" /> 30 sec</span>
-        <span className="inline-flex items-center gap-1"><Lock className="w-3.5 h-3.5 text-success" /> Secure UPI</span>
-        <span className="inline-flex items-center gap-1"><WifiOff className="w-3.5 h-3.5 text-info" /> Works offline</span>
+      {/* Trust row: three promises, each icon in a soft glow */}
+      <div className="grid grid-cols-3 divide-x divide-white/10 overflow-hidden rounded-xl border border-white/10 bg-gradient-to-r from-primary/[0.07] via-white/[0.02] to-info/[0.07] lg:max-w-xl">
+        {[
+          [Zap, '30 sec', 'checkout', '#FFD60A'],
+          [Lock, 'Secure', 'UPI pay', '#34D399'],
+          [WifiOff, 'Offline', 'pass works', '#22D3EE']
+        ].map(([Icon, title, sub, c]) => (
+          <div key={title} className="flex items-center justify-center gap-2 px-1 py-2">
+            <span
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-full"
+              style={{ background: `${c}1f`, boxShadow: `0 0 14px -3px ${c}aa, inset 0 0 0 1px ${c}55` }}
+            >
+              <Icon className="w-3.5 h-3.5" style={{ color: c }} />
+            </span>
+            <span className="min-w-0 leading-none">
+              <span className="block font-comic text-[15px] tracking-wide text-white">{title}</span>
+              <span className="mt-0.5 block truncate font-mono text-[9px] font-bold uppercase tracking-wider text-text-muted">{sub}</span>
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );
