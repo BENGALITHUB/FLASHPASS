@@ -646,7 +646,10 @@ function MobileBookingBar({ show, skin, theme, priceLabel, totalRupees, dateRang
   );
 }
 
-export default function EventShowcaseCard({ ev, index = 0, affiliateCode, onInquiry, previewMode = false }) {
+// pinBookingBar: keep this event's phone booking bar up on the whole page (not only
+// while the card is on screen), so visitors can book without scrolling to the card.
+// The landing page sets it when a single event is on sale.
+export default function EventShowcaseCard({ ev, index = 0, affiliateCode, onInquiry, previewMode = false, pinBookingBar = false }) {
   const navigate = useNavigate();
   const [detailsExpanded, setDetailsExpanded] = useState(false);
   const detailsId = useId();
@@ -688,16 +691,23 @@ export default function EventShowcaseCard({ ev, index = 0, affiliateCode, onInqu
   // card's own Book button is off screen, so the two are never seen at once.
   const cardRef = useRef(null);
   const bookButtonRef = useRef(null);
+  // Events with a stub image show a different Book button on phones (over the image)
+  const stubBookButtonRef = useRef(null);
   const [inView, setInView] = useState(false);
   const [buttonVisible, setButtonVisible] = useState(false);
   useEffect(() => {
     const card = cardRef.current;
-    const button = bookButtonRef.current;
+    const buttons = [bookButtonRef.current, stubBookButtonRef.current].filter(Boolean);
     if (!card || typeof IntersectionObserver === 'undefined') return undefined;
     const cardObserver = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin: '-30% 0px -30% 0px' });
     cardObserver.observe(card);
-    const buttonObserver = new IntersectionObserver(([entry]) => setButtonVisible(entry.isIntersecting));
-    if (button) buttonObserver.observe(button);
+    // Hidden buttons (display: none) never intersect, so whichever one is shown decides
+    const onScreen = new Set();
+    const buttonObserver = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target)));
+      setButtonVisible(onScreen.size > 0);
+    });
+    buttons.forEach((b) => buttonObserver.observe(b));
     return () => { cardObserver.disconnect(); buttonObserver.disconnect(); };
   }, []);
 
@@ -705,7 +715,7 @@ export default function EventShowcaseCard({ ev, index = 0, affiliateCode, onInqu
     <article ref={cardRef} className="event-card relative group min-w-0">
       {!previewMode && (
         <MobileBookingBar
-          show={inView && !buttonVisible}
+          show={(pinBookingBar || inView) && !buttonVisible}
           skin={skin}
           theme={theme}
           priceLabel={priceLabel}
@@ -927,6 +937,7 @@ export default function EventShowcaseCard({ ev, index = 0, affiliateCode, onInqu
                   </div>
                   {/* Bigger, attractive Book Pass button positioned lower */}
                   <button
+                    ref={stubBookButtonRef}
                     type="button"
                     disabled={soldOut}
                     onClick={book}
