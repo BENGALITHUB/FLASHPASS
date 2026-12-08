@@ -4,7 +4,7 @@ import confetti from 'canvas-confetti';
 import { api } from '../services/api';
 import ComicButton from '../components/common/ComicButton';
 import Header from '../components/common/Header';
-import EventShowcaseCard from '../components/landing/EventShowcaseCard';
+import EventShowcaseCard, { eventPrice, formatDateRange } from '../components/landing/EventShowcaseCard';
 import PartnerOfferCard from '../components/landing/PartnerOfferCard';
 import InquiryModal from '../components/landing/InquiryModal';
 import LeadModal from '../components/landing/LeadModal';
@@ -16,7 +16,7 @@ import { playSuccessChime } from '../utils/audioFeedback';
 import {
   Zap, Ticket, ShieldCheck, QrCode, Users, ArrowRight, Sparkles, Flame, CheckCircle2, HelpCircle,
   ChevronRight, Radio, Megaphone, X, Building2, Store, Phone, Send, Check, HeartHandshake, Tag,
-  Rocket
+  Rocket, Mail, MessageCircle, FileText, Lock, WifiOff, Calendar, MapPin
 } from 'lucide-react';
 
 // three.js is heavy — load the 3D mascot in its own chunk
@@ -89,6 +89,20 @@ export default function LandingPage() {
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
+
+  // The phone hero has its own big Book button; the pinned bottom bar waits until it scrolls away
+  const heroBookRef = useRef(null);
+  const [heroBookVisible, setHeroBookVisible] = useState(false);
+  useEffect(() => {
+    const el = heroBookRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setHeroBookVisible(false);
+      return undefined;
+    }
+    const io = new IntersectionObserver(([entry]) => setHeroBookVisible(entry.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [isWide]);
   const [savedPass, setSavedPass] = useState(null);
   const [activeAnnouncementIdx, setActiveAnnouncementIdx] = useState(0);
   const [announcementDismissed, setAnnouncementDismissed] = useState(false);
@@ -290,6 +304,137 @@ export default function LandingPage() {
   // One event on sale: its phone booking bar stays pinned on the whole page
   const pinBookingBar = allEvents.length === 1;
 
+  // ---------- Phone hero: one big ticket-style Book button, the rest kept small ----------
+  const featured = allEvents.find((e) => e.onlineSalesEnabled !== false) || allEvents[0] || null;
+  const featuredPrice = featured ? eventPrice(featured) : null;
+  const featuredDates = featured ? formatDateRange(featured.eventDays) : null;
+  const groupBookingOff = eventData?.eventId === 'kolkata-comics-karnival-7-0';
+  const hasAnnouncements = eventData?.liveAnnouncements?.length > 0;
+  const scrollToEvents = () => document.getElementById('live-events')?.scrollIntoView({ behavior: 'smooth' });
+  // One event on sale: straight to checkout. Several (or sales paused): show the cards.
+  const heroBookDirect = allEvents.length === 1 && featured?.onlineSalesEnabled !== false;
+  const heroBook = () => {
+    if (!heroBookDirect) return scrollToEvents();
+    const tier = featuredPrice.soloTier ? `&tier=${featuredPrice.soloTier.tierId}` : '';
+    navigate(`/buy?eventId=${featured.eventId}${tier}${affiliateCode ? `&ref=${affiliateCode}` : ''}`);
+  };
+
+  const mobileHero = (
+    <div className="space-y-5 text-left">
+      {/* Event name + LIVE chip on one line */}
+      <div className="flex items-center justify-between gap-3">
+        <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full border-2 border-primary/70 bg-surface-2 px-3 py-1 shadow-[2px_2px_0_#000]">
+          <Zap className="w-3.5 h-3.5 shrink-0 text-primary fill-primary" />
+          <span className="truncate font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+            {featured?.name || 'Instant event passes'}
+          </span>
+        </span>
+        {hasAnnouncements && announcementDismissed && (
+          <button
+            type="button"
+            onClick={() => setAnnouncementDismissed(false)}
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-full border-2 border-accent bg-[#0F0F1E] px-2.5 py-1 font-comic text-xs tracking-wider text-white shadow-[2px_2px_0_#000,0_0_14px_rgba(255,46,136,0.45)]"
+            title="Re-open live announcements"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+            </span>
+            LIVE
+          </button>
+        )}
+      </div>
+
+      <h1 className="font-comic text-[clamp(2rem,9.2vw,2.9rem)] leading-[0.95] tracking-wide text-text drop-shadow-[3px_3px_0_#000]">
+        ZERO GATE QUEUES.<br />
+        <span className="text-primary">ZERO SCREENSHOT FRAUD.</span><br />
+        <span className="mt-1.5 inline-block -rotate-1 rounded-lg border-2 border-black bg-accent px-2 pt-0.5 text-white shadow-[3px_3px_0_#000]">
+          ZERO DELIVERY FEES.
+        </span>
+      </h1>
+
+      <p className="text-[15px] leading-snug text-text-muted">
+        Get your pass in <strong className="text-white">30 seconds</strong> with UPI. No app, no printing — just scan &amp; walk in.
+      </p>
+
+      {/* How the pass reaches you */}
+      <div className="flex items-center gap-2">
+        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-text-muted">Pass via</span>
+        {[
+          [Mail, 'Email', 'text-primary border-primary/50'],
+          [MessageCircle, 'WhatsApp', 'text-success border-success/50'],
+          [FileText, 'PDF', 'text-info border-info/50']
+        ].map(([Icon, label, tone]) => (
+          <span key={label} className={`inline-flex items-center gap-1 rounded-lg border bg-surface-2/80 px-2 py-1 font-mono text-[11px] font-bold ${tone}`}>
+            <Icon className="w-3.5 h-3.5" /> {label}
+          </span>
+        ))}
+      </div>
+
+      {/* The one big action: a ticket stub */}
+      <button
+        type="button"
+        ref={heroBookRef}
+        onClick={heroBook}
+        className="kck-shine animate-neon-glow relative w-full overflow-hidden rounded-2xl border-[3px] border-black bg-primary text-left text-black shadow-[5px_5px_0_#000] transition-all active:translate-y-0.5 active:shadow-[2px_2px_0_#000] touch-manipulation"
+      >
+        <span className="flex items-stretch">
+          <span className="min-w-0 flex-1 px-4 py-3">
+            <span className="flex items-center gap-2 font-comic text-[1.75rem] leading-none tracking-wide">
+              <Ticket className="w-6 h-6 shrink-0 -rotate-12" />
+              {heroBookDirect ? 'BOOK PASS' : allEvents.length > 1 ? `${allEvents.length} LIVE EVENTS` : 'SEE EVENTS'}
+            </span>
+            {featured && (featuredDates || featured.venue) && (
+              <span className="mt-1.5 flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wide text-black/70">
+                {featuredDates && <><Calendar className="w-3 h-3 shrink-0" /><span className="shrink-0">{featuredDates}</span></>}
+                {featured.venue && <><MapPin className="ml-1 w-3 h-3 shrink-0" /><span className="truncate">{featured.venue}</span></>}
+              </span>
+            )}
+          </span>
+          <span className="my-2 border-l-2 border-dashed border-black/40" aria-hidden="true" />
+          <span className="flex w-24 shrink-0 flex-col items-center justify-center bg-black/10">
+            {heroBookDirect ? (
+              <>
+                <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-black/70">per pass</span>
+                <span className="font-comic text-[2rem] leading-none">₹{featuredPrice.priceLabel}</span>
+              </>
+            ) : (
+              <ArrowRight className="w-7 h-7" />
+            )}
+          </span>
+        </span>
+        {/* Ticket notches */}
+        <span className="pointer-events-none absolute right-24 -top-3 h-5 w-5 translate-x-1/2 rounded-full border-[3px] border-black bg-bg" aria-hidden="true" />
+        <span className="pointer-events-none absolute right-24 -bottom-3 h-5 w-5 translate-x-1/2 rounded-full border-[3px] border-black bg-bg" aria-hidden="true" />
+      </button>
+
+      {/* Everything else, kept small */}
+      <div className={`grid gap-2.5 ${groupBookingOff ? 'grid-cols-2' : 'grid-cols-3'}`}>
+        {[
+          { icon: HeartHandshake, label: 'Sponsor', tone: 'border-accent/70 text-accent', onClick: () => document.getElementById('partnerships')?.scrollIntoView({ behavior: 'smooth' }) },
+          !groupBookingOff && { icon: Users, label: 'Group', tone: 'border-info/70 text-info', onClick: () => setLeadType('GROUP') },
+          { icon: Rocket, label: 'Host event', tone: 'border-warning/70 text-warning', onClick: () => navigate('/organizers') }
+        ].filter(Boolean).map(({ icon: Icon, label, tone, onClick }) => (
+          <button
+            key={label}
+            type="button"
+            onClick={onClick}
+            className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 bg-surface-2/80 px-2 font-comic text-base tracking-wide shadow-[3px_3px_0_#000] transition-all active:translate-y-0.5 active:shadow-[1px_1px_0_#000] ${tone}`}
+          >
+            <Icon className="w-4 h-4 shrink-0" /> {label}
+          </button>
+        ))}
+      </div>
+
+      {/* Trust row */}
+      <div className="flex items-center justify-between rounded-xl border border-white/10 bg-surface/60 px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-wide text-text-muted">
+        <span className="inline-flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-primary" /> 30 sec</span>
+        <span className="inline-flex items-center gap-1"><Lock className="w-3.5 h-3.5 text-success" /> Secure UPI</span>
+        <span className="inline-flex items-center gap-1"><WifiOff className="w-3.5 h-3.5 text-info" /> Works offline</span>
+      </div>
+    </div>
+  );
+
   return (
     <div className={`landing-page min-h-screen bg-bg text-text flex flex-col selection:bg-primary selection:text-black ${pinBookingBar ? 'pb-24 md:pb-0' : ''}`}>
       <Header />
@@ -401,8 +546,8 @@ export default function LandingPage() {
                 </div>
               </div>
             </aside>
-          ) : (
-            /* Collapsed Floating Radar Beacon in Bottom-Right Corner */
+          ) : isWide && (
+            /* Collapsed Floating Radar Beacon in Bottom-Right Corner (phones: a LIVE chip in the hero) */
             <button
               type="button"
               onClick={() => setAnnouncementDismissed(false)}
@@ -456,6 +601,7 @@ export default function LandingPage() {
             </Link>
           )}
 
+          {isWide ? (<>
           {/* Eyebrow Pill */}
           <div className="inline-flex items-center gap-2 bg-surface-2 border-2 border-primary/60 px-4 py-1.5 rounded-full shadow-[2px_2px_0_#000]">
             <Zap className="w-4 h-4 text-primary fill-primary animate-pulse" />
@@ -541,6 +687,7 @@ export default function LandingPage() {
               <span>HOST YOUR EVENT ON FLASHPASS</span>
             </ComicButton>
           </div>
+          </>) : mobileHero}
 
           {/* Quick Direct Pass Buttons for Multiple Running Events */}
           {allEvents.length > 1 && (
@@ -600,7 +747,7 @@ export default function LandingPage() {
                 index={idx}
                 affiliateCode={affiliateCode}
                 onInquiry={handleOpenInquiry}
-                pinBookingBar={pinBookingBar}
+                pinBookingBar={pinBookingBar && !heroBookVisible}
               />
             ))}
           </div>

@@ -28,7 +28,22 @@ const TIER_THEMES = [
   { accent: '#FF2E88', label: 'text-white', btn: 'bg-accent text-white hover:bg-accent-hover' }
 ];
 
-function formatDateRange(days = []) {
+// What one pass costs, as shown on the card (shared with the phone hero's Book button)
+export function eventPrice(ev) {
+  const tiers = ev?.ticketTiers || [];
+  const soloTier = tiers.length === 1 ? tiers[0] : null;
+  const priceRupees = soloTier ? soloTier.pricePaise / 100 : Number(ev?.basePriceRupees) || 0;
+  const feeRupees = soloTier ? (soloTier.platformFeePaise ?? Math.round(Number(ev?.platformFeeRupees) * 100)) / 100 : Number(ev?.platformFeeRupees) || 0;
+  const totalAmountNum = priceRupees + feeRupees;
+  return {
+    soloTier,
+    totalAmountNum,
+    priceLabel: totalAmountNum % 1 ? totalAmountNum.toFixed(2) : String(totalAmountNum),
+    totalRupees: totalAmountNum.toFixed(2)
+  };
+}
+
+export function formatDateRange(days = []) {
   const dates = days
     .map((d) => new Date(d.date))
     .filter((d) => !Number.isNaN(d.getTime()))
@@ -670,11 +685,7 @@ export default function EventShowcaseCard({ ev, index = 0, affiliateCode, onInqu
 
   // One place to book: the price stub (tablet and up) or the bottom bar (phones). With one ticket
   // type the price, total and stock are that type's own.
-  const priceRupees = soloTier ? soloTier.pricePaise / 100 : Number(ev.basePriceRupees) || 0;
-  const feeRupees = soloTier ? (soloTier.platformFeePaise ?? Math.round(Number(ev.platformFeeRupees) * 100)) / 100 : Number(ev.platformFeeRupees) || 0;
-  const totalAmountNum = priceRupees + feeRupees;
-  const priceLabel = totalAmountNum % 1 ? totalAmountNum.toFixed(2) : String(totalAmountNum);
-  const totalRupees = totalAmountNum.toFixed(2);
+  const { totalAmountNum, priceLabel, totalRupees } = eventPrice(ev);
   const stock = soloTier ? stockInfo(soloTier.capacity, soloTier.soldCount) : null;
   const soldOut = Boolean(stock?.soldOut);
   const availability = soloTier?.capacity > 0 ? (
