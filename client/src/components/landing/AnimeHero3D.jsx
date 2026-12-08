@@ -69,12 +69,15 @@ function Bubble({ text, side, tone = 'default' }) {
   );
 }
 
-export default function AnimeHero3D() {
+// onReady fires once the 3D scene has drawn its first frames, so the page can
+// fade out the static poster shown while this file was downloading
+export default function AnimeHero3D({ onReady }) {
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
   const mountRef = useRef(null);
   const rootRef = useRef(null);
   const [line, setLine] = useState(null); // { who, text, tone, id } — only one speaker at a time
   const [pow, setPow] = useState(null);
-  const [failed, setFailed] = useState(false);
   // Off by default; remembered per visitor
   const [soundOn, setSoundOn] = useState(() => {
     try {
@@ -156,10 +159,17 @@ export default function AnimeHero3D() {
       });
     } catch (e) {
       console.error('3D hero failed to start', e);
-      setFailed(true);
+    }
+    // Two frames later the canvas has painted; swap the poster out then
+    let readyRaf = 0;
+    if (ctrl) {
+      readyRaf = requestAnimationFrame(() => {
+        readyRaf = requestAnimationFrame(() => onReadyRef.current?.());
+      });
     }
     next();
     return () => {
+      cancelAnimationFrame(readyRaf);
       clearTimeout(timer);
       ctrl?.dispose();
     };
@@ -188,11 +198,7 @@ export default function AnimeHero3D() {
         role="img"
       />
 
-      {failed && (
-        <div className="absolute inset-0 flex items-center justify-center font-comic text-6xl text-primary drop-shadow-[4px_4px_0_#000]">
-          ⚡ FLASH!
-        </div>
-      )}
+      {/* If WebGL can't start, the landing page keeps showing the static poster instead */}
 
       {/* One speech bubble at a time: over Flash-chan (left) or Gate-kun (right) */}
       <div className="absolute inset-0 pointer-events-none" aria-live="polite">

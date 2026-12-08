@@ -76,18 +76,9 @@ export default function LandingPage() {
   const navigate = useNavigate();
   const [eventData, setEventData] = useState(null);
   const [allEvents, setAllEvents] = useState([]);
-  // Start the 3D hero (three.js, ~150 kB gzip) only after the page has painted
-  // and the event data request is on its way, so text and buttons appear first
-  const [showHero3D, setShowHero3D] = useState(false);
-  useEffect(() => {
-    const start = () => setShowHero3D(true);
-    if ('requestIdleCallback' in window) {
-      const id = window.requestIdleCallback(start, { timeout: 1500 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const t = setTimeout(start, 300);
-    return () => clearTimeout(t);
-  }, []);
+  // A still image of the 3D scene shows at once; it fades out when the real
+  // scene (three.js, a large download) has drawn its first frame
+  const [hero3DReady, setHero3DReady] = useState(false);
   const [savedPass, setSavedPass] = useState(null);
   const [activeAnnouncementIdx, setActiveAnnouncementIdx] = useState(0);
   const [announcementDismissed, setAnnouncementDismissed] = useState(false);
@@ -410,13 +401,18 @@ export default function LandingPage() {
         <div className="relative max-w-7xl mx-auto grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-6 lg:gap-4 items-center">
           {/* 3D Anime Mascot Stage */}
           <div className="hero-stage relative min-w-0 order-2">
-            {showHero3D ? (
-              <Suspense fallback={<div className="w-full h-full rounded-[2rem] bg-primary/5 animate-pulse" />}>
-                <AnimeHero3D />
-              </Suspense>
-            ) : (
-              <div className="w-full h-full rounded-[2rem] bg-primary/5 animate-pulse" />
-            )}
+            <Suspense fallback={null}>
+              <AnimeHero3D onReady={() => setHero3DReady(true)} />
+            </Suspense>
+            <img
+              src="/hero-poster.webp"
+              alt=""
+              aria-hidden="true"
+              width="722"
+              height="705"
+              fetchpriority="high"
+              className={`absolute inset-0 w-full h-full object-contain pointer-events-none transition-opacity duration-500 ${hero3DReady ? 'opacity-0' : 'opacity-100'}`}
+            />
           </div>
 
         <div className="min-w-0 order-1 text-center lg:text-left space-y-4 sm:space-y-5">
