@@ -10,6 +10,7 @@ import {
 import { stockInfo } from '../../utils/stock';
 import { skinFor } from './eventSkins';
 import { trackEvent } from '../../utils/analytics';
+import { eventPrice } from '../../utils/eventPrice';
 
 // Merch tile icon per add-on category
 const ADDON_ICONS = { MERCH: Shirt, FOOD: Coffee, PARKING: Car, VIP_PERK: Crown };
@@ -42,20 +43,8 @@ function whatsappShareUrl(ev, dateRange) {
   return `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
-// What one pass costs, as shown on the card (shared with the phone hero's Book button)
-export function eventPrice(ev) {
-  const tiers = ev?.ticketTiers || [];
-  const soloTier = tiers.length === 1 ? tiers[0] : null;
-  const priceRupees = soloTier ? soloTier.pricePaise / 100 : Number(ev?.basePriceRupees) || 0;
-  const feeRupees = soloTier ? (soloTier.platformFeePaise ?? Math.round(Number(ev?.platformFeeRupees) * 100)) / 100 : Number(ev?.platformFeeRupees) || 0;
-  const totalAmountNum = priceRupees + feeRupees;
-  return {
-    soloTier,
-    totalAmountNum,
-    priceLabel: totalAmountNum % 1 ? totalAmountNum.toFixed(2) : String(totalAmountNum),
-    totalRupees: totalAmountNum.toFixed(2)
-  };
-}
+// Price logic lives in utils/eventPrice.js; re-exported here for existing imports
+export { eventPrice };
 
 export function formatDateRange(days = []) {
   const dates = days
@@ -641,7 +630,7 @@ function StubBackdrop({ skin }) {
 
 // Phones book from a bar pinned to the bottom of the screen, like an app's checkout bar. It slides
 // in while its event card is on screen, so the price and button are always under the thumb.
-function MobileBookingBar({ show, skin, theme, priceLabel, totalRupees, dateRange, soldOut, onBook }) {
+function MobileBookingBar({ show, skin, theme, priceLabel, isFrom, totalRupees, dateRange, soldOut, onBook }) {
   if (typeof document === 'undefined') return null;
   return createPortal(
     <div
@@ -655,7 +644,7 @@ function MobileBookingBar({ show, skin, theme, priceLabel, totalRupees, dateRang
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline gap-1.5">
             <span className={`leading-none ${skin ? 'font-display text-3xl' : 'font-comic text-2xl'}`} style={{ color: theme.a }}>₹{priceLabel}</span>
-            <span className="font-mono text-[10px] text-white/60">/ person</span>
+            <span className="font-mono text-[10px] text-white/60">{isFrom ? 'onwards' : '/ person'}</span>
           </div>
           <span className="block truncate font-mono text-[10px] text-white/70">{dateRange || 'Instant digital pass'}</span>
         </div>
@@ -699,7 +688,7 @@ export default function EventShowcaseCard({ ev, index = 0, affiliateCode, onInqu
 
   // One place to book: the price stub (tablet and up) or the bottom bar (phones). With one ticket
   // type the price, total and stock are that type's own.
-  const { totalAmountNum, priceLabel, totalRupees } = eventPrice(ev);
+  const { totalAmountNum, priceLabel, totalRupees, isFrom } = eventPrice(ev);
   const stock = soloTier ? stockInfo(soloTier.capacity, soloTier.soldCount) : null;
   const soldOut = Boolean(stock?.soldOut);
   const availability = soloTier?.capacity > 0 ? (
@@ -748,6 +737,7 @@ export default function EventShowcaseCard({ ev, index = 0, affiliateCode, onInqu
           skin={skin}
           theme={theme}
           priceLabel={priceLabel}
+          isFrom={isFrom}
           totalRupees={totalRupees}
           dateRange={dateRange}
           soldOut={soldOut}

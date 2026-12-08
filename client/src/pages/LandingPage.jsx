@@ -3,7 +3,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { api } from '../services/api';
 import Header from '../components/common/Header';
-import EventShowcaseCard, { eventPrice, formatDateRange, useEventCountdown } from '../components/landing/EventShowcaseCard';
+import EventShowcaseCard, { formatDateRange, useEventCountdown } from '../components/landing/EventShowcaseCard';
+import { eventPrice, eventPriceText } from '../utils/eventPrice';
 import { stockInfo } from '../utils/stock';
 import Magnetic, { MagneticGlow } from '../components/common/Magnetic';
 import PartnerOfferCard from '../components/landing/PartnerOfferCard';
@@ -518,7 +519,7 @@ export default function LandingPage() {
           <span className="ticket-stub flex w-24 shrink-0 flex-col items-center justify-center bg-black/10">
             {featured ? (
               <>
-                <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-black/70">{multiEvents ? 'from' : 'per pass'}</span>
+                <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-black/70">{multiEvents || featuredPrice.isFrom ? 'from' : 'per pass'}</span>
                 <span className="font-comic text-[2rem] leading-none">₹{multiEvents ? fromPriceLabel : featuredPrice.priceLabel}</span>
               </>
             ) : !eventsLoaded ? (
@@ -789,7 +790,7 @@ export default function LandingPage() {
                         {dates && <span className="block font-mono text-[10px] font-bold uppercase text-text-muted">{dates}</span>}
                       </span>
                       <span className="flex items-center gap-1 border-l-2 border-dashed border-border bg-primary/10 px-3 font-comic text-lg text-primary">
-                        ₹{eventPrice(ev).priceLabel}
+                        {eventPriceText(ev)}
                         <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                       </span>
                     </button>

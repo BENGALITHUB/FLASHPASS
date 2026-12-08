@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import ComicButton from './ComicButton';
 import { safeGoBack } from '../../utils/navigation';
+import { eventPriceText } from '../../utils/eventPrice';
 
 export default function Header() {
   const navigate = useNavigate();
@@ -48,8 +49,7 @@ export default function Header() {
   const activeEvent = (events.find(e => e.eventId === currentEventId)) || events[0] || {
     eventId: '',
     name: 'FlashPass',
-    venue: '',
-    basePriceRupees: '50.00'
+    venue: ''
   };
 
   useEffect(() => {
@@ -143,10 +143,12 @@ export default function Header() {
               {activeEvent.name}
             </span>
 
-            {/* Starting Price Pill */}
-            <span className="flex-shrink-0 font-mono text-[11px] font-bold text-primary bg-black/60 px-2 py-0.5 rounded-md border border-primary/30">
-              ₹{parseFloat(activeEvent.totalPriceRupees || activeEvent.basePriceRupees || 50).toFixed(0)}
-            </span>
+            {/* Starting Price Pill (only once a real event and its price are known) */}
+            {activeEvent.eventId && (
+              <span className="flex-shrink-0 font-mono text-[11px] font-bold text-primary bg-black/60 px-2 py-0.5 rounded-md border border-primary/30">
+                {eventPriceText(activeEvent)}
+              </span>
+            )}
 
             {/* Multi-Event Switcher Pill Indicator */}
             {events.length > 1 && (
@@ -201,7 +203,7 @@ export default function Header() {
 
                       <div className="text-right flex-shrink-0 flex flex-col items-end gap-1">
                         <span className="font-comic text-xs text-primary font-bold">
-                          ₹{ev.totalPriceRupees || ev.basePriceRupees || '50'}
+                          {eventPriceText(ev)}
                         </span>
                         <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded-md border ${
                           isCurrent
@@ -372,7 +374,7 @@ export default function Header() {
             }}
             className="px-4 py-2 text-sm shadow-[3px_3px_0_#000] hover:scale-105"
           >
-            <span>GET PASS ₹{activeEvent.totalPriceRupees || activeEvent.basePriceRupees || '50'}</span>
+            <span>GET PASS{activeEvent.eventId ? ` ${eventPriceText(activeEvent)}` : ''}</span>
             <ArrowRight className="w-4 h-4 ml-1.5" />
           </ComicButton>
         </div>
@@ -419,7 +421,7 @@ export default function Header() {
                   <span className="truncate">{ev.name}</span>
                 </div>
                 <span className="font-comic text-sm text-primary flex-shrink-0">
-                  ₹{ev.totalPriceRupees || ev.basePriceRupees || '50'} →
+                  {eventPriceText(ev)} →
                 </span>
               </Link>
             ))}
