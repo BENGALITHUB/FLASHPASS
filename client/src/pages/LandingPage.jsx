@@ -429,19 +429,26 @@ export default function LandingPage() {
       </button>
 
       {/* Everything else, kept small */}
-      <div className={`grid gap-2.5 lg:max-w-xl ${groupBookingOff ? 'grid-cols-2' : 'grid-cols-3'}`}>
+      <div className={`grid gap-2.5 lg:max-w-xl ${groupBookingOff ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'}`}>
         {[
           { icon: HeartHandshake, label: 'Sponsor', tone: 'border-accent/70 text-accent', onClick: () => document.getElementById('partnerships')?.scrollIntoView({ behavior: 'smooth' }) },
+          { icon: Store, label: 'Stall', tone: 'border-success/70 text-success', onClick: () => handleOpenInquiry('STALL') },
           !groupBookingOff && { icon: Users, label: 'Group', tone: 'border-info/70 text-info', onClick: () => setLeadType('GROUP') },
-          { icon: Rocket, label: 'Host event', tone: 'border-warning/70 text-warning', onClick: () => navigate('/organizers') }
-        ].filter(Boolean).map(({ icon: Icon, label, tone, onClick }) => (
+          { icon: Rocket, label: 'Host event', short: 'Host', tone: 'border-warning/70 text-warning', onClick: () => navigate('/organizers') }
+        ].filter(Boolean).map(({ icon: Icon, label, short, tone, onClick }) => (
           <button
             key={label}
             type="button"
             onClick={onClick}
-            className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border-2 bg-surface-2/80 px-2 font-comic text-base tracking-wide shadow-[3px_3px_0_#000] transition-all active:translate-y-0.5 active:shadow-[1px_1px_0_#000] ${tone}`}
+            className={`inline-flex min-w-0 min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 bg-surface-2/80 px-2 font-comic text-base tracking-wide shadow-[3px_3px_0_#000] transition-all active:translate-y-0.5 active:shadow-[1px_1px_0_#000] ${tone}`}
           >
-            <Icon className="w-4 h-4 shrink-0" /> {label}
+            <Icon className="w-4 h-4 shrink-0" />
+            {short ? (
+              <>
+                <span className="min-[400px]:hidden">{short}</span>
+                <span className="hidden min-[400px]:inline">{label}</span>
+              </>
+            ) : label}
           </button>
         ))}
       </div>
