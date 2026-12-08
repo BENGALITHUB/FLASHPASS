@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { api } from '../services/api';
-import ComicButton from '../components/common/ComicButton';
 import Header from '../components/common/Header';
 import EventShowcaseCard, { eventPrice, formatDateRange } from '../components/landing/EventShowcaseCard';
 import PartnerOfferCard from '../components/landing/PartnerOfferCard';
@@ -319,17 +318,18 @@ export default function LandingPage() {
     navigate(`/buy?eventId=${featured.eventId}${tier}${affiliateCode ? `&ref=${affiliateCode}` : ''}`);
   };
 
-  const mobileHero = (
-    <div className="space-y-5 text-left">
+  // Same hero on every screen; desktop adds the longer FlashPass paragraph and larger type
+  const heroContent = (
+    <div className="space-y-5 lg:space-y-6 text-left max-w-2xl mx-auto lg:mx-0">
       {/* Event name + LIVE chip on one line */}
       <div className="flex items-center justify-between gap-3">
         <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full border-2 border-primary/70 bg-surface-2 px-3 py-1 shadow-[2px_2px_0_#000]">
           <Zap className="w-3.5 h-3.5 shrink-0 text-primary fill-primary" />
-          <span className="truncate font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
+          <span className="truncate font-mono text-[10px] lg:text-xs font-bold uppercase tracking-wider text-primary">
             {featured?.name || 'Instant event passes'}
           </span>
         </span>
-        {hasAnnouncements && announcementDismissed && (
+        {!isWide && hasAnnouncements && announcementDismissed && (
           <button
             type="button"
             onClick={() => setAnnouncementDismissed(false)}
@@ -345,7 +345,7 @@ export default function LandingPage() {
         )}
       </div>
 
-      <h1 className="font-comic text-[clamp(2rem,9.2vw,2.9rem)] leading-[0.95] tracking-wide text-text drop-shadow-[3px_3px_0_#000]">
+      <h1 className="font-comic text-[clamp(2rem,9.2vw,2.9rem)] lg:text-[clamp(2.8rem,4.6vw,4.25rem)] leading-[0.95] tracking-wide text-text drop-shadow-[3px_3px_0_#000]">
         ZERO GATE QUEUES.<br />
         <span className="text-primary">ZERO SCREENSHOT FRAUD.</span><br />
         <span className="mt-1.5 inline-block -rotate-1 rounded-lg border-2 border-black bg-accent px-2 pt-0.5 text-white shadow-[3px_3px_0_#000]">
@@ -353,9 +353,15 @@ export default function LandingPage() {
         </span>
       </h1>
 
-      <p className="text-[15px] leading-snug text-text-muted">
-        Get your pass in <strong className="text-white">30 seconds</strong> with UPI. No app, no printing — just scan &amp; walk in.
-      </p>
+      {isWide ? (
+        <p className="text-base leading-relaxed text-text-muted">
+          FlashPass is the complete operating system engineered for physical conventions, festivals, expos, and crowded stadiums. Designed with <strong className="text-white">atomic anti-passback ingress</strong>, <strong className="text-white">instant UPI checkout</strong>, <strong className="text-white">10-second cash counters</strong>, and <strong className="text-white">real-time financial virtual ledgers</strong>.
+        </p>
+      ) : (
+        <p className="text-[15px] leading-snug text-text-muted">
+          Get your pass in <strong className="text-white">30 seconds</strong> with UPI. No app, no printing — just scan &amp; walk in.
+        </p>
+      )}
 
       {/* How the pass reaches you */}
       <div className="flex items-center gap-2">
@@ -376,11 +382,11 @@ export default function LandingPage() {
         type="button"
         ref={heroBookRef}
         onClick={heroBook}
-        className="kck-shine animate-neon-glow relative w-full overflow-hidden rounded-2xl border-[3px] border-black bg-primary text-left text-black shadow-[5px_5px_0_#000] transition-all active:translate-y-0.5 active:shadow-[2px_2px_0_#000] touch-manipulation"
+        className="kck-shine animate-neon-glow relative w-full lg:max-w-xl overflow-hidden rounded-2xl border-[3px] border-black bg-primary text-left text-black shadow-[5px_5px_0_#000] transition-all active:translate-y-0.5 active:shadow-[2px_2px_0_#000] touch-manipulation"
       >
         <span className="flex items-stretch">
           <span className="min-w-0 flex-1 px-4 py-3">
-            <span className="flex items-center gap-2 font-comic text-[1.75rem] leading-none tracking-wide">
+            <span className="flex items-center gap-2 font-comic text-[1.75rem] lg:text-[2.1rem] leading-none tracking-wide">
               <Ticket className="w-6 h-6 shrink-0 -rotate-12" />
               {heroBookDirect ? 'BOOK PASS' : allEvents.length > 1 ? `${allEvents.length} LIVE EVENTS` : 'SEE EVENTS'}
             </span>
@@ -409,7 +415,7 @@ export default function LandingPage() {
       </button>
 
       {/* Everything else, kept small */}
-      <div className={`grid gap-2.5 ${groupBookingOff ? 'grid-cols-2' : 'grid-cols-3'}`}>
+      <div className={`grid gap-2.5 lg:max-w-xl ${groupBookingOff ? 'grid-cols-2' : 'grid-cols-3'}`}>
         {[
           { icon: HeartHandshake, label: 'Sponsor', tone: 'border-accent/70 text-accent', onClick: () => document.getElementById('partnerships')?.scrollIntoView({ behavior: 'smooth' }) },
           !groupBookingOff && { icon: Users, label: 'Group', tone: 'border-info/70 text-info', onClick: () => setLeadType('GROUP') },
@@ -427,7 +433,7 @@ export default function LandingPage() {
       </div>
 
       {/* Trust row */}
-      <div className="flex items-center justify-between rounded-xl border border-white/10 bg-surface/60 px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-wide text-text-muted">
+      <div className="flex items-center justify-between rounded-xl border border-white/10 bg-surface/60 px-3 py-2 lg:max-w-xl lg:text-[11px] font-mono text-[10px] font-bold uppercase tracking-wide text-text-muted">
         <span className="inline-flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-primary" /> 30 sec</span>
         <span className="inline-flex items-center gap-1"><Lock className="w-3.5 h-3.5 text-success" /> Secure UPI</span>
         <span className="inline-flex items-center gap-1"><WifiOff className="w-3.5 h-3.5 text-info" /> Works offline</span>
@@ -601,93 +607,7 @@ export default function LandingPage() {
             </Link>
           )}
 
-          {isWide ? (<>
-          {/* Eyebrow Pill */}
-          <div className="inline-flex items-center gap-2 bg-surface-2 border-2 border-primary/60 px-4 py-1.5 rounded-full shadow-[2px_2px_0_#000]">
-            <Zap className="w-4 h-4 text-primary fill-primary animate-pulse" />
-            <span className="font-mono text-xs font-bold text-primary tracking-wider uppercase">
-              NEXT-GEN EVENT TICKETING & GATE INGRESS ENGINE
-            </span>
-          </div>
-
-          {/* Main Headline */}
-          <h1 className="hero-heading font-comic text-text tracking-wide leading-none max-w-4xl mx-auto lg:mx-0 drop-shadow-[4px_4px_0_#000]">
-            ZERO GATE QUEUES.<br />
-            <span className="text-primary drop-shadow-[2px_2px_0_#000]">ZERO SCREENSHOT FRAUD.</span><br />
-            <span className="text-accent drop-shadow-[2px_2px_0_#000]">ZERO DELIVERY FEES.</span>
-          </h1>
-
-          {/* Subtitle */}
-          <p className="text-text-muted text-sm sm:text-base max-w-2xl mx-auto lg:mx-0 font-sans leading-relaxed">
-            FlashPass is the complete operating system engineered for physical conventions, festivals, expos, and crowded stadiums. Designed with <strong>atomic anti-passback ingress</strong>, <strong>instant UPI checkout</strong>, <strong>10-second cash counters</strong>, and <strong>real-time financial virtual ledgers</strong>.
-          </p>
-
-          <div className="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 rounded-xl bg-surface-2/80 border border-white/10 px-3.5 py-2 font-mono text-[11px] font-bold text-text-muted">
-            <span className="text-white">INSTANT TICKET DELIVERY:</span>
-            <span className="text-primary">EMAIL</span>
-            <span>•</span>
-            <span className="text-success">WHATSAPP</span>
-            <span>•</span>
-            <span className="text-info">PDF DOWNLOAD</span>
-          </div>
-
-          {/* Action CTAs */}
-          <div className="pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto lg:mx-0">
-            <ComicButton
-              variant="primary"
-              size="lg"
-              onClick={() => {
-                const el = document.getElementById('live-events');
-                if (el) {
-                  el.scrollIntoView({ behavior: 'smooth' });
-                } else {
-                  navigate(allEvents[0]?.eventId ? `/buy?eventId=${allEvents[0].eventId}` : '/buy');
-                }
-              }}
-              className="sm:col-span-2 animate-neon-glow"
-            >
-              <span>{allEvents.length > 1 ? `EXPLORE LIVE EVENTS (${allEvents.length})` : 'BOOK PASS (LIVE)'}</span>
-              <ArrowRight className="w-5 h-5 ml-2" />
-            </ComicButton>
-
-            <ComicButton
-              variant="secondary"
-              size="lg"
-              onClick={() => {
-                const el = document.getElementById('partnerships');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-              }}
-              className="border-accent text-accent hover:bg-accent hover:text-white"
-            >
-              <HeartHandshake className="w-5 h-5 mr-1.5" />
-              <span>SPONSORS & STALLS</span>
-            </ComicButton>
-
-            <ComicButton
-              variant="outline"
-              size="lg"
-              disabled={eventData?.eventId === 'kolkata-comics-karnival-7-0'}
-              onClick={() => {
-                if (eventData?.eventId !== 'kolkata-comics-karnival-7-0') setLeadType('GROUP');
-              }}
-              title={eventData?.eventId === 'kolkata-comics-karnival-7-0' ? 'Group booking is disabled for this event' : undefined}
-              className="border-info text-info hover:text-white disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:text-info"
-            >
-              <Users className="w-5 h-5 mr-2" />
-              <span>GROUP BOOKING</span>
-            </ComicButton>
-
-            <ComicButton
-              variant="outline"
-              size="lg"
-              onClick={() => navigate('/organizers')}
-              className="sm:col-span-2 border-warning text-warning hover:text-white"
-            >
-              <Rocket className="w-5 h-5 mr-1.5" />
-              <span>HOST YOUR EVENT ON FLASHPASS</span>
-            </ComicButton>
-          </div>
-          </>) : mobileHero}
+          {heroContent}
 
           {/* Quick Direct Pass Buttons for Multiple Running Events */}
           {allEvents.length > 1 && (
