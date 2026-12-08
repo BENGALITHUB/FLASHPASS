@@ -7,6 +7,7 @@ import EventShowcaseCard, { formatDateRange } from '../components/landing/EventS
 import { eventPrice, eventPriceText } from '../utils/eventPrice';
 import { stockInfo } from '../utils/stock';
 import Magnetic, { MagneticGlow } from '../components/common/Magnetic';
+import { STALL_OPTIONS, formatRupees } from '../utils/stalls';
 import PartnerOfferCard from '../components/landing/PartnerOfferCard';
 import InquiryModal from '../components/landing/InquiryModal';
 import LeadModal from '../components/landing/LeadModal';
@@ -64,7 +65,7 @@ const PARTNER_OFFERS = [
   {
     type: 'SPONSOR',
     icon: Building2,
-    theme: { a: '#FFD60A', b: '#FB923C', text: '#FFD60A', btn: 'bg-primary text-black hover:bg-primary-dark' },
+    theme: { a: '#FFD60A', b: '#FB923C', text: '#FFD60A', ctaText: '#000' },
     badge: 'Brand visibility & ROI',
     kicker: 'Multi-tier packages',
     title: 'Become an official event sponsor',
@@ -79,13 +80,24 @@ const PARTNER_OFFERS = [
       { title: 'Logo on every digital FlashPass', text: 'Your brand showcased on every pass downloaded to attendee phones.' },
       { title: 'VIP access & direct admin channel', text: 'Dedicated organizer coordination, VIP lounge passes & backstage speaker invites.' }
     ],
+    // Same packages as the inquiry form's tier list; tapping one opens the form with it chosen
+    choicesLabel: 'Pick a package',
+    choices: [
+      { id: 'TITLE_SPONSOR', emoji: '👑', name: 'Title sponsor', sub: 'Main stage naming' },
+      { id: 'POWERED_BY', emoji: '⚡', name: 'Powered by' },
+      { id: 'ASSOCIATE_SPONSOR', emoji: '★', name: 'Associate' },
+      { id: 'ADS_PROMOTION', emoji: '📢', name: 'Ads & promos' },
+      { id: 'MERCH_PARTNER', emoji: '👕', name: 'Merch & lanyard' },
+      { id: 'GAMING_ARENA', emoji: '🎮', name: 'Gaming arena' }
+    ],
+    presetKey: 'sponsorshipTier',
     cta: 'ENQUIRE FOR SPONSORSHIP',
     footnote: 'Direct notification to the event admin • Response within 24 hours'
   },
   {
     type: 'STALL',
     icon: Store,
-    theme: { a: '#FF2E88', b: '#22D3EE', text: '#FF2E88', btn: 'bg-accent text-white hover:bg-accent-hover' },
+    theme: { a: '#FF2E88', b: '#22D3EE', text: '#FF2E88', ctaText: '#fff' },
     badge: 'Direct commerce & audience',
     kicker: 'Limited spaces',
     title: 'Book creator & food stalls',
@@ -100,6 +112,13 @@ const PARTNER_OFFERS = [
       { title: 'Power, lighting & event Wi-Fi', text: 'Uninterrupted UPI payment support, lighting points & secure overnight storage.' },
       { title: 'Complimentary staff all-access passes', text: 'Every stall booking includes 2–4 complimentary exhibitor credentials.' }
     ],
+    // The fixed stall price list (utils/stalls.js); tapping one opens the form with it chosen
+    choicesLabel: 'Pick a stall · fixed prices',
+    choices: STALL_OPTIONS.map((s) => {
+      const m = s.label.match(/^(.*?)\s*\((.*)\)$/);
+      return { id: s.id, emoji: s.emoji, name: m ? m[1] : s.label, sub: m ? m[2] : '', price: formatRupees(s.priceRupees) };
+    }),
+    presetKey: 'stallType',
     cta: 'BOOK AN EXHIBITION STALL',
     footnote: 'Stall inventory allocated on a first-come, first-approved basis'
   }
@@ -168,8 +187,10 @@ export default function LandingPage() {
   const [inquirySuccess, setInquirySuccess] = useState(null);
   const [inquiryError, setInquiryError] = useState(null);
 
-  const handleOpenInquiry = (type = 'SPONSOR', targetEventId = null) => {
+  // preset pre-fills the form, e.g. { sponsorshipTier: 'TITLE_SPONSOR' } or { stallType: 'HALF_BOOTH' }
+  const handleOpenInquiry = (type = 'SPONSOR', targetEventId = null, preset = null) => {
     setInquiryType(type);
+    if (preset) setInquiryForm((f) => ({ ...f, ...preset }));
     const chosenEvent = targetEventId || eventData?.eventId || allEvents[0]?.eventId || 'platform';
     setInquirySelectedEventId(chosenEvent);
     setInquirySuccess(null);
@@ -346,6 +367,9 @@ export default function LandingPage() {
 
   // One event on sale: its phone booking bar stays pinned on the whole page
   const pinBookingBar = allEvents.length === 1;
+
+  // Sponsorship proposal PDF of the event the page is about (shown on the sponsor card)
+  const sponsorProposal = ((eventData?.eventId && allEvents.find((e) => e.eventId === eventData.eventId)) || allEvents[0])?.sponsorshipProposal || null;
 
   // ---------- Phone hero: one big ticket-style Book button, the rest kept small ----------
   const featured = allEvents.find((e) => e.onlineSalesEnabled !== false) || allEvents[0] || null;
@@ -851,7 +875,13 @@ export default function LandingPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
             {PARTNER_OFFERS.map((offer) => (
-              <PartnerOfferCard key={offer.type} offer={offer} onClick={() => handleOpenInquiry(offer.type)} />
+              <PartnerOfferCard
+                key={offer.type}
+                offer={offer}
+                proposal={offer.type === 'SPONSOR' ? sponsorProposal : null}
+                onClick={() => handleOpenInquiry(offer.type)}
+                onPick={(id) => handleOpenInquiry(offer.type, null, { [offer.presetKey]: id })}
+              />
             ))}
           </div>
 
