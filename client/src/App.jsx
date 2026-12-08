@@ -92,7 +92,8 @@ const applyRouteSEO = (pathname) => {
         robots: 'noindex, nofollow',
         canonical: `${SITE_ORIGIN}${pathname}`
       }
-    : ROUTE_SEO['/']);
+    // Unknown URL: show the landing page, but keep it out of search results
+    : { ...ROUTE_SEO['/'], robots: 'noindex, follow' });
 
   document.title = meta.title;
   const setMeta = (selector, attr, key, content) => {

@@ -69,6 +69,15 @@ app.use('/api/v1/inquiries', inquiryRoutes);
 // Production Static Serving (cPanel / AWS Compatibility)
 // If client/dist exists, Express will serve the React frontend seamlessly
 const clientDistPath = path.join(__dirname, '../../client/dist');
+
+// Paths the React app has a page for (keep in sync with client/src/App.jsx <Routes>)
+const CLIENT_ROUTES = [
+  /^\/$/,
+  /^\/(buy|checkout|my-ticket|cash|organizers|staff|gate|pos)\/?$/,
+  /^\/(order|pass)\/[^/]+\/?$/,
+  /^\/admin(\/.*)?$/
+];
+export const isClientRoute = (p) => CLIENT_ROUTES.some(re => re.test(p));
 if (fs.existsSync(clientDistPath)) {
   app.use(express.static(clientDistPath, {
     setHeaders: (res, filePath) => {
@@ -90,6 +99,9 @@ if (fs.existsSync(clientDistPath)) {
       return next();
     }
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    // Unknown URLs still get the app (it shows the landing page), but with a real
+    // 404 status so Google doesn't index them as duplicate pages ("soft 404")
+    if (!isClientRoute(req.path)) res.status(404);
     res.sendFile(path.join(clientDistPath, 'index.html'));
   });
 }
