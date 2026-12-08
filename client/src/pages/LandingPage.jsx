@@ -431,7 +431,7 @@ export default function LandingPage() {
       {/* Everything else, kept small */}
       <div className={`grid gap-2.5 lg:max-w-xl ${groupBookingOff ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'}`}>
         {[
-          { icon: HeartHandshake, label: 'Sponsor', tone: 'border-accent/70 text-accent', onClick: () => document.getElementById('partnerships')?.scrollIntoView({ behavior: 'smooth' }) },
+          { icon: HeartHandshake, label: 'Sponsor', tone: 'border-accent/70 text-accent', onClick: () => handleOpenInquiry('SPONSOR') },
           { icon: Store, label: 'Stall', tone: 'border-success/70 text-success', onClick: () => handleOpenInquiry('STALL') },
           !groupBookingOff && { icon: Users, label: 'Group', tone: 'border-info/70 text-info', onClick: () => setLeadType('GROUP') },
           { icon: Rocket, label: 'Host event', short: 'Host', tone: 'border-warning/70 text-warning', onClick: () => navigate('/organizers') }
