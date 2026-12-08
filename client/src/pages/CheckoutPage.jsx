@@ -4,6 +4,7 @@ import { api } from '../services/api';
 import { IconTile } from '../components/landing/Premium';
 import Header from '../components/common/Header';
 import { stockInfo } from '../utils/stock';
+import { eventPriceText } from '../utils/eventPrice';
 import { safeGoBack } from '../utils/navigation';
 import {
   ArrowLeft, ArrowRight, Lock, AlertCircle, CheckCircle, RefreshCw, ShieldCheck,
@@ -444,7 +445,7 @@ export default function CheckoutPage() {
                         <option value={eventId}>{eventData?.name || 'Current event'}</option>
                       )}
                       {allEvents.map(ev => (
-                        <option key={ev.eventId} value={ev.eventId}>{ev.name} · ₹{ev.basePriceRupees || '50'}</option>
+                        <option key={ev.eventId} value={ev.eventId}>{ev.name} · {eventPriceText(ev)}</option>
                       ))}
                     </select>
                     <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
@@ -470,7 +471,7 @@ export default function CheckoutPage() {
                             </span>
                           </div>
                           <div className="text-right shrink-0">
-                            <span className="font-comic text-lg text-primary block leading-none">₹{ev.basePriceRupees || '50'}</span>
+                            <span className="font-comic text-lg text-primary block leading-none">{eventPriceText(ev)}</span>
                             {isCurrent ? (
                               <span className="inline-block mt-1 text-[9px] bg-primary text-black font-mono font-bold px-1.5 py-0.5 rounded border border-black">SELECTED</span>
                             ) : (
