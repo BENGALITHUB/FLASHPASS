@@ -60,6 +60,11 @@ function EventCardSkeleton() {
   );
 }
 
+// Cheapest to dearest stall, e.g. ₹5K–30K
+const shortRupees = (n) => (n >= 1000 ? `₹${+(n / 1000).toFixed(1)}K` : `₹${n}`);
+const STALL_PRICES = STALL_OPTIONS.map((o) => o.priceRupees);
+const STALL_PRICE_RANGE = `${shortRupees(Math.min(...STALL_PRICES))}–${shortRupees(Math.max(...STALL_PRICES)).slice(1)}`;
+
 // Sponsor / stall offers rendered by PartnerOfferCard
 const PARTNER_OFFERS = [
   {
@@ -103,12 +108,13 @@ const PARTNER_OFFERS = [
     title: 'Book creator & food stalls',
     description: 'Showcase indie art prints, comics, action figures, anime merch, apparel or food counters to enthusiastic crowds in guaranteed high-footfall zones.',
     stats: [
-      { value: '3.5×2→10×8', label: 'Stall sizes (ft)' },
+      // From the stall price list, so it always matches the chips below
+      { value: STALL_PRICE_RANGE, label: `${STALL_OPTIONS.length} stall sizes` },
       { value: '2–4', label: 'Staff passes' },
       { value: 'Wi-Fi', label: 'Power & UPI' }
     ],
     perks: [
-      { title: 'Curated artist alley & vendor zones', text: 'From 6×3 ft creator tables to premium 10×10 ft branded exhibition booths.' },
+      { title: 'Curated artist alley & vendor zones', text: 'From half booths and standard booths to premium stalls and food counters: pick the size that fits.' },
       { title: 'Power, lighting & event Wi-Fi', text: 'Uninterrupted UPI payment support, lighting points & secure overnight storage.' },
       { title: 'Complimentary staff all-access passes', text: 'Every stall booking includes 2–4 complimentary exhibitor credentials.' }
     ],
