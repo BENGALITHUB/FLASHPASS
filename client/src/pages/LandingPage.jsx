@@ -5,6 +5,7 @@ import { api } from '../services/api';
 import Header from '../components/common/Header';
 import EventShowcaseCard, { eventPrice, formatDateRange, useEventCountdown } from '../components/landing/EventShowcaseCard';
 import { stockInfo } from '../utils/stock';
+import Magnetic, { MagneticGlow } from '../components/common/Magnetic';
 import PartnerOfferCard from '../components/landing/PartnerOfferCard';
 import InquiryModal from '../components/landing/InquiryModal';
 import LeadModal from '../components/landing/LeadModal';
@@ -485,12 +486,13 @@ export default function LandingPage() {
         </div>
       )}
 
-      {/* The one big action: a ticket stub that tears off when tapped */}
+      {/* The one big action: a ticket stub that tears off when tapped (leans toward the mouse on desktop) */}
+      <Magnetic className="w-full lg:max-w-xl">
       <button
         type="button"
         ref={heroBookRef}
         onClick={heroBook}
-        className={`kck-shine animate-neon-glow relative w-full lg:max-w-xl overflow-hidden rounded-2xl border-[3px] border-black bg-primary text-left text-black shadow-[5px_5px_0_#000] transition-all active:translate-y-0.5 active:shadow-[2px_2px_0_#000] touch-manipulation ${tearing ? 'ticket-tearing' : ''}`}
+        className={`kck-shine animate-neon-glow relative w-full overflow-hidden rounded-2xl border-[3px] border-black bg-primary text-left text-black shadow-[5px_5px_0_#000] transition-all active:translate-y-0.5 active:shadow-[2px_2px_0_#000] touch-manipulation ${tearing ? 'ticket-tearing' : ''}`}
       >
         <span className="flex items-stretch">
           <span className="ticket-main min-w-0 flex-1 px-4 py-3">
@@ -526,10 +528,12 @@ export default function LandingPage() {
             )}
           </span>
         </span>
+        <MagneticGlow size={220} color="rgba(255,255,255,0.8)" />
         {/* Ticket notches */}
         <span className="pointer-events-none absolute right-24 -top-3 h-5 w-5 translate-x-1/2 rounded-full border-[3px] border-black bg-bg" aria-hidden="true" />
         <span className="pointer-events-none absolute right-24 -bottom-3 h-5 w-5 translate-x-1/2 rounded-full border-[3px] border-black bg-bg" aria-hidden="true" />
       </button>
+      </Magnetic>
 
       {/* Everything else, kept smaller than Book Pass but loud: solid colour comic stickers */}
       <div className={`grid gap-3 lg:max-w-xl ${groupBookingOff ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'}`}>
@@ -539,11 +543,11 @@ export default function LandingPage() {
           !groupBookingOff && { icon: Users, label: 'Group', sub: 'Squad deals', color: '#22D3EE', tilt: '-rotate-1', onClick: () => setLeadType('GROUP') },
           { icon: Rocket, label: 'Host event', short: 'Host', sub: 'Your event', color: '#FF9F1C', tilt: 'rotate-2', onClick: () => navigate('/organizers') }
         ].filter(Boolean).map(({ icon: Icon, label, short, sub, color, tilt, onClick }) => (
+          <Magnetic key={label} className="min-w-0" maxX={6} maxY={5} radius={30}>
           <button
-            key={label}
             type="button"
             onClick={onClick}
-            className={`group relative min-w-0 overflow-hidden rounded-2xl border-[3px] border-black px-1.5 py-2 text-black shadow-[4px_4px_0_#000] transition-all duration-200 ${tilt} hover:rotate-0 hover:-translate-y-1 hover:shadow-[6px_6px_0_#000] active:translate-y-0.5 active:shadow-[2px_2px_0_#000]`}
+            className={`group relative w-full h-full min-w-0 overflow-hidden rounded-2xl border-[3px] border-black px-1.5 py-2 text-black shadow-[4px_4px_0_#000] transition-all duration-200 ${tilt} hover:rotate-0 hover:-translate-y-1 hover:shadow-[6px_6px_0_#000] active:translate-y-0.5 active:shadow-[2px_2px_0_#000]`}
             style={{ background: `linear-gradient(160deg, ${color}, ${color} 55%, color-mix(in srgb, ${color} 70%, #000))` }}
           >
             {/* halftone dots + shine, like a printed sticker */}
@@ -565,7 +569,9 @@ export default function LandingPage() {
               </span>
               <span className="mt-1 whitespace-nowrap font-mono text-[9px] font-extrabold uppercase tracking-wider text-black/70">{sub}</span>
             </span>
+            <MagneticGlow size={110} color="rgba(255,255,255,0.45)" />
           </button>
+          </Magnetic>
         ))}
       </div>
 
