@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { stockInfo } from '../../utils/stock';
 import { skinFor } from './eventSkins';
+import { trackEvent } from '../../utils/analytics';
 
 // Merch tile icon per add-on category
 const ADDON_ICONS = { MERCH: Shirt, FOOD: Coffee, PARKING: Car, VIP_PERK: Crown };
@@ -27,6 +28,19 @@ const TIER_THEMES = [
   { accent: '#FFD60A', label: 'text-black', btn: 'bg-primary text-black hover:bg-primary-dark' },
   { accent: '#FF2E88', label: 'text-white', btn: 'bg-accent text-white hover:bg-accent-hover' }
 ];
+
+// WhatsApp invite for an event; the link opens the landing page scrolled to this event's card
+function whatsappShareUrl(ev, dateRange) {
+  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://flashpass.bengalithub.com';
+  const link = `${origin}/?eventId=${encodeURIComponent(ev.eventId)}`;
+  const lines = [
+    `I'm going to ${ev.name}! 🎉 Come with me?`,
+    dateRange && `📅 ${dateRange}`,
+    ev.venue && `📍 ${ev.venue}`,
+    `🎟️ Get your pass in 30 seconds: ${link}`
+  ].filter(Boolean);
+  return `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+}
 
 // What one pass costs, as shown on the card (shared with the phone hero's Book button)
 export function eventPrice(ev) {
@@ -72,7 +86,7 @@ function eventWindow(days = []) {
 }
 
 // Live countdown label: 'Starts in 3d 4h' before the event, 'Happening now' during it
-function useEventCountdown(days) {
+export function useEventCountdown(days) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 30000);
@@ -792,6 +806,21 @@ export default function EventShowcaseCard({ ev, index = 0, affiliateCode, onInqu
                       <span className="sm:hidden">{countdown.label.replace('Starts in ', 'In ')}</span>
                       <span className="hidden sm:inline">{countdown.label}</span>
                     </span>
+                  )}
+                  {/* Invite friends: opens WhatsApp with a ready message and a link back to this card */}
+                  {!previewMode && ev.eventId && (
+                    <a
+                      href={whatsappShareUrl(ev, dateRange)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackEvent('share', { method: 'whatsapp', item_id: ev.eventId })}
+                      className="sm:ml-auto shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border-2 border-black shadow-[2px_2px_0_#000] bg-[#25D366] text-black transition-transform hover:-translate-y-0.5 active:translate-y-0"
+                      aria-label={`Share ${ev.name} on WhatsApp`}
+                    >
+                      <MessageCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={2.5} />
+                      <span className="sm:hidden">SHARE</span>
+                      <span className="hidden sm:inline">INVITE FRIENDS</span>
+                    </a>
                   )}
                 </div>
 

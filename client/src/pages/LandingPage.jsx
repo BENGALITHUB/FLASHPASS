@@ -3,7 +3,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { api } from '../services/api';
 import Header from '../components/common/Header';
-import EventShowcaseCard, { eventPrice, formatDateRange } from '../components/landing/EventShowcaseCard';
+import EventShowcaseCard, { eventPrice, formatDateRange, useEventCountdown } from '../components/landing/EventShowcaseCard';
+import { stockInfo } from '../utils/stock';
 import PartnerOfferCard from '../components/landing/PartnerOfferCard';
 import InquiryModal from '../components/landing/InquiryModal';
 import LeadModal from '../components/landing/LeadModal';
@@ -15,7 +16,7 @@ import { playSuccessChime } from '../utils/audioFeedback';
 import {
   Zap, Ticket, ShieldCheck, QrCode, Users, ArrowRight, Sparkles, Flame, CheckCircle2, HelpCircle,
   ChevronRight, Radio, Megaphone, X, Building2, Store, Phone, Send, Check, HeartHandshake, Tag,
-  Rocket, Mail, MessageCircle, FileText, Lock, WifiOff, Calendar, MapPin
+  Rocket, Mail, MessageCircle, FileText, Lock, WifiOff, Calendar, MapPin, Timer
 } from 'lucide-react';
 
 // three.js is heavy — load the 3D mascot in its own chunk
@@ -24,6 +25,37 @@ import {
 const AnimeHero3D = lazy(() => import('../components/landing/AnimeHero3D').catch(() => ({
   default: () => <div className="w-full h-full rounded-[2rem] bg-primary/5" aria-hidden="true" />
 })));
+
+// Shown in place of the event cards while they load: same outline as a card, shimmering blocks
+function EventCardSkeleton() {
+  const bar = 'bg-white/[0.07] animate-pulse';
+  return (
+    <div className="relative overflow-hidden rounded-[2rem] border-2 border-white/10 bg-surface/60 shadow-[6px_6px_0_#000]" role="status" aria-label="Loading events">
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_370px]">
+        <div className="space-y-4 p-5 sm:p-7">
+          <div className="flex gap-2">
+            <span className={`h-6 w-32 rounded-full ${bar}`} />
+            <span className={`h-6 w-24 rounded-full ${bar}`} />
+          </div>
+          <span className={`block h-14 w-3/5 rounded-lg ${bar}`} />
+          <span className={`block h-4 w-4/5 rounded-lg ${bar}`} />
+          <div className="grid grid-cols-2 gap-3">
+            <span className={`h-14 rounded-lg ${bar}`} />
+            <span className={`h-14 rounded-lg ${bar}`} />
+          </div>
+          <span className={`block h-14 rounded-lg ${bar}`} />
+          <span className={`block h-24 rounded-lg ${bar}`} />
+        </div>
+        <div className="flex flex-col items-center justify-center gap-4 border-t-2 border-dashed border-white/10 p-6 lg:border-l-2 lg:border-t-0">
+          <span className={`h-24 w-24 rounded-full ${bar}`} />
+          <span className={`h-12 w-full max-w-[260px] rounded-2xl ${bar}`} />
+        </div>
+      </div>
+      {/* light sweep across the placeholder */}
+      <span className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent animate-skeleton-sweep" aria-hidden="true" />
+    </div>
+  );
+}
 
 // Sponsor / stall offers rendered by PartnerOfferCard
 const PARTNER_OFFERS = [
@@ -75,6 +107,11 @@ export default function LandingPage() {
   const navigate = useNavigate();
   const [eventData, setEventData] = useState(null);
   const [allEvents, setAllEvents] = useState([]);
+  // false until the event list request settles, so cards show placeholders instead of "no events"
+  const [eventsLoaded, setEventsLoaded] = useState(false);
+  // Real platform-wide pass count from /event/stats (null until loaded or if the request fails)
+  const [passesBooked, setPassesBooked] = useState(null);
+  const [tearing, setTearing] = useState(false);
   // A still image of the 3D scene shows at once; it fades out when the real
   // scene (three.js, a large download) has drawn its first frame
   const [hero3DReady, setHero3DReady] = useState(false);
@@ -224,8 +261,19 @@ export default function LandingPage() {
 
     // Fetch all active events created by Super Admin
     api.getAllPublicEvents()
-      .then(events => setAllEvents(events))
-      .catch(err => console.error('Failed to load all events', err));
+      .then(events => {
+        setAllEvents(events);
+        // A shared link (?eventId=...) lands on that event's ticket card
+        if (eventIdParam && events?.some((e) => e.eventId === eventIdParam)) {
+          setTimeout(() => goToEventCard(eventIdParam), 400);
+        }
+      })
+      .catch(err => console.error('Failed to load all events', err))
+      .finally(() => setEventsLoaded(true));
+
+    api.getPublicStats()
+      .then((s) => setPassesBooked(Number(s?.passesIssued) || 0))
+      .catch(() => {});
   }, []);
 
   // Auto-cycle announcements if multiple exist
@@ -326,7 +374,36 @@ export default function LandingPage() {
       setTimeout(() => card.classList.remove('card-spotlight'), 2800);
     }
   };
-  const heroBook = () => goToEventCard(multiEvents ? null : featured?.eventId);
+  // Book Pass: the ticket's stub tears off with a burst of confetti, then the page scrolls to the card
+  const heroBook = () => {
+    const target = multiEvents ? null : featured?.eventId;
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion || tearing) return goToEventCard(target);
+    setTearing(true);
+    trackEvent('hero_book_click', { event_id: target || 'all' });
+    const r = heroBookRef.current?.getBoundingClientRect();
+    setTimeout(() => {
+      if (!r) return;
+      try {
+        confetti({
+          particleCount: 70,
+          spread: 75,
+          startVelocity: 32,
+          scalar: 0.9,
+          ticks: 140,
+          origin: { x: (r.right - 48) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight },
+          colors: ['#FFD60A', '#FF2E88', '#22D3EE', '#22E58B', '#FFFFFF']
+        });
+      } catch {}
+    }, 260);
+    setTimeout(() => goToEventCard(target), 650);
+    setTimeout(() => setTearing(false), 1500);
+  };
+
+  // Live signals above the Book button: countdown, real booking count, and low stock
+  const heroCountdown = useEventCountdown(featured?.eventDays || []);
+  const featuredStock = featuredPrice?.soloTier ? stockInfo(featuredPrice.soloTier.capacity, featuredPrice.soloTier.soldCount) : null;
+  const showBooked = passesBooked !== null && passesBooked >= 20;
 
   // Same hero on every screen; desktop adds the longer FlashPass paragraph and larger type
   const heroContent = (
@@ -387,19 +464,43 @@ export default function LandingPage() {
         ))}
       </div>
 
-      {/* The one big action: a ticket stub */}
+      {/* Live signals: countdown, real booking count, low stock (each only when true) */}
+      {(heroCountdown || showBooked || featuredStock?.low) && (
+        <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wide">
+          {!multiEvents && heroCountdown && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-black bg-accent px-2.5 py-1 text-white shadow-[2px_2px_0_#000]">
+              <Timer className="w-3.5 h-3.5" /> {heroCountdown.label}
+            </span>
+          )}
+          {showBooked && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-primary/70 bg-surface-2 px-2.5 py-1 text-primary shadow-[2px_2px_0_#000]">
+              <Flame className="w-3.5 h-3.5 text-accent" /> {passesBooked.toLocaleString('en-IN')} passes booked
+            </span>
+          )}
+          {!multiEvents && featuredStock?.low && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-black bg-danger px-2.5 py-1 text-white shadow-[2px_2px_0_#000] animate-pulse">
+              Only {featuredStock.left} left!
+            </span>
+          )}
+        </div>
+      )}
+
+      {/* The one big action: a ticket stub that tears off when tapped */}
       <button
         type="button"
         ref={heroBookRef}
         onClick={heroBook}
-        className="kck-shine animate-neon-glow relative w-full lg:max-w-xl overflow-hidden rounded-2xl border-[3px] border-black bg-primary text-left text-black shadow-[5px_5px_0_#000] transition-all active:translate-y-0.5 active:shadow-[2px_2px_0_#000] touch-manipulation"
+        className={`kck-shine animate-neon-glow relative w-full lg:max-w-xl overflow-hidden rounded-2xl border-[3px] border-black bg-primary text-left text-black shadow-[5px_5px_0_#000] transition-all active:translate-y-0.5 active:shadow-[2px_2px_0_#000] touch-manipulation ${tearing ? 'ticket-tearing' : ''}`}
       >
         <span className="flex items-stretch">
-          <span className="min-w-0 flex-1 px-4 py-3">
+          <span className="ticket-main min-w-0 flex-1 px-4 py-3">
             <span className="flex items-center gap-2 font-comic text-[1.75rem] lg:text-[2.1rem] leading-none tracking-wide">
               <Ticket className="w-6 h-6 shrink-0 -rotate-12" />
-              {multiEvents ? `${allEvents.length} EVENTS LIVE` : featured ? 'BOOK PASS' : 'SEE EVENTS'}
+              {multiEvents ? `${allEvents.length} EVENTS LIVE` : (featured || !eventsLoaded) ? 'BOOK PASS' : 'SEE EVENTS'}
             </span>
+            {!eventsLoaded && (
+              <span className="mt-2 block h-2.5 w-3/4 rounded-full bg-black/15 animate-pulse" aria-hidden="true" />
+            )}
             {multiEvents ? (
               <span className="mt-1.5 block truncate font-mono text-[10px] font-bold uppercase tracking-wide text-black/70">
                 {allEvents.map((e) => e.name).join(' · ')}
@@ -412,12 +513,14 @@ export default function LandingPage() {
             )}
           </span>
           <span className="my-2 border-l-2 border-dashed border-black/40" aria-hidden="true" />
-          <span className="flex w-24 shrink-0 flex-col items-center justify-center bg-black/10">
+          <span className="ticket-stub flex w-24 shrink-0 flex-col items-center justify-center bg-black/10">
             {featured ? (
               <>
                 <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-black/70">{multiEvents ? 'from' : 'per pass'}</span>
                 <span className="font-comic text-[2rem] leading-none">₹{multiEvents ? fromPriceLabel : featuredPrice.priceLabel}</span>
               </>
+            ) : !eventsLoaded ? (
+              <span className="h-8 w-12 rounded-lg bg-black/15 animate-pulse" aria-hidden="true" />
             ) : (
               <ArrowRight className="w-7 h-7" />
             )}
@@ -716,7 +819,8 @@ export default function LandingPage() {
 
           <div className="space-y-6 sm:space-y-10">
             {/* Only real events are shown; with none on sale the section says so. */}
-            {allEvents.length === 0 && (
+            {!eventsLoaded && <EventCardSkeleton />}
+            {eventsLoaded && allEvents.length === 0 && (
               <p className="text-center font-mono text-sm text-text-muted py-10">No events are on sale right now. Check back soon.</p>
             )}
             {allEvents.map((ev, idx) => (

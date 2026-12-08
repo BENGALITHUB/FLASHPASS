@@ -418,6 +418,31 @@ select:-webkit-autofill {
 }
 .card-spotlight { animation: card-spotlight 2.2s ease-out 0.45s both; }
 
+/* Hero Book Pass: the price stub tears off along the perforation and falls away,
+   while the main part of the ticket gives a small jolt */
+@keyframes ticket-stub-tear {
+  0% { transform: none; opacity: 1; }
+  25% { transform: rotate(5deg) translateY(1px); opacity: 1; }
+  100% { transform: translate(22px, 80px) rotate(32deg); opacity: 0; }
+}
+@keyframes ticket-main-jolt {
+  0%, 100% { transform: none; }
+  35% { transform: translateX(-3px) rotate(-1deg); }
+  65% { transform: translateX(1px); }
+}
+.ticket-tearing .ticket-stub {
+  transform-origin: 0% 0%;
+  animation: ticket-stub-tear 0.6s cubic-bezier(0.5, 0, 0.75, 0) 0.05s forwards;
+}
+.ticket-tearing .ticket-main { animation: ticket-main-jolt 0.35s ease-out; }
+
+/* Loading placeholder: a soft light sweeping across */
+@keyframes skeleton-sweep {
+  0% { transform: translateX(0) skewX(-12deg); }
+  100% { transform: translateX(450%) skewX(-12deg); }
+}
+.animate-skeleton-sweep { animation: skeleton-sweep 1.6s ease-in-out infinite; }
+
 /* The river under the Howrah Bridge: swells flowing out from under it towards the viewer */
 @keyframes kck-toward {
   0% { transform: translateY(0) scaleX(0.4); opacity: 0; }
