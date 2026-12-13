@@ -507,7 +507,7 @@ export default function LandingPage() {
       >
         <span className="flex items-stretch">
           <span className="ticket-main min-w-0 flex-1 px-4 py-3">
-            <span className="flex items-center gap-2 font-comic text-[1.75rem] lg:text-[2.1rem] leading-none tracking-wide">
+            <span className="flex items-center gap-2 font-display text-[1.95rem] lg:text-[2.3rem] leading-none tracking-[0.08em]">
               <Ticket className="w-6 h-6 shrink-0 -rotate-12" />
               {multiEvents ? `${allEvents.length} EVENTS LIVE` : (featured || !eventsLoaded) ? 'BOOK PASS' : 'SEE EVENTS'}
             </span>
@@ -530,7 +530,7 @@ export default function LandingPage() {
             {featured ? (
               <>
                 <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-black/70">{multiEvents || featuredPrice.isFrom ? 'from' : 'per pass'}</span>
-                <span className="font-comic text-[2rem] leading-none">₹{multiEvents ? fromPriceLabel : featuredPrice.priceLabel}</span>
+                <span className="font-display text-[2.15rem] leading-none tracking-wider">₹{multiEvents ? fromPriceLabel : featuredPrice.priceLabel}</span>
               </>
             ) : !eventsLoaded ? (
               <span className="h-8 w-12 rounded-lg bg-black/15 animate-pulse" aria-hidden="true" />
@@ -569,7 +569,7 @@ export default function LandingPage() {
             />
             <span className="pointer-events-none absolute -left-1/2 top-0 h-full w-1/2 -skew-x-12 bg-white/40 transition-transform duration-500 group-hover:translate-x-[300%]" aria-hidden="true" />
             <span className="relative flex flex-col items-center leading-none">
-              <span className="flex items-center gap-1.5 whitespace-nowrap font-comic text-lg tracking-wide">
+              <span className="flex items-center gap-1.5 whitespace-nowrap font-display text-xl tracking-wider uppercase">
                 <Icon className="w-[18px] h-[18px] shrink-0 transition-transform duration-200 group-hover:-rotate-12 group-hover:scale-110" strokeWidth={2.75} />
                 {short ? (
                   <>
