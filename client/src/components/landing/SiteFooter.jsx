@@ -150,8 +150,8 @@ export default function SiteFooter() {
         <div className="relative mt-6 mb-2 rounded-2xl bg-white/[0.03] border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-text-muted">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             <span className="font-bold text-white">Bengal IT Hub Pvt Ltd</span>
-            <a href="mailto:tickets@bengalithub.com" className="inline-flex items-center gap-1.5 text-info hover:underline">
-              <Mail className="w-3.5 h-3.5 shrink-0" /> tickets@bengalithub.com
+            <a href="mailto:bengalithub@gmail.com" className="inline-flex items-center gap-1.5 text-info hover:underline">
+              <Mail className="w-3.5 h-3.5 shrink-0" /> bengalithub@gmail.com
             </a>
             <a href="tel:+919230653975" className="inline-flex items-center gap-1.5 text-primary hover:underline">
               <Phone className="w-3.5 h-3.5 shrink-0" /> +91 92306 53975

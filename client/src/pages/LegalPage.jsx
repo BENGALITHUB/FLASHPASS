@@ -53,7 +53,7 @@ const DOCS = {
         heading: '5. Contact & Grievance Officer',
         items: [
           'Operator: Bengal IT Hub Pvt Ltd (Kolkata, West Bengal, India).',
-          'For privacy questions, data correction, or deletion requests, email tickets@bengalithub.com with your Order ID.'
+          'For privacy questions, data correction, or deletion requests, email bengalithub@gmail.com with your Order ID.'
         ]
       }
     ]
@@ -120,7 +120,7 @@ const DOCS = {
         heading: '2. Failed or Duplicate Payments',
         items: [
           'If money is debited from your UPI/bank account but your pass was not generated due to a network or gateway timeout, the amount is automatically refunded by the payment gateway (PayU) and your bank within 5–7 business days.',
-          'If you were accidentally charged twice for the same Order ID, email tickets@bengalithub.com with both transaction references for verification and refund.'
+          'If you were accidentally charged twice for the same Order ID, email bengalithub@gmail.com with both transaction references for verification and refund.'
         ]
       },
       {
@@ -139,7 +139,7 @@ const DOCS = {
       {
         heading: '5. Payment Support',
         items: [
-          'Need help with a pending order or refund status? Contact tickets@bengalithub.com with your Order ID (CC-XXXXXXXX), registered mobile number, and payment reference.'
+          'Need help with a pending order or refund status? Contact bengalithub@gmail.com with your Order ID (CC-XXXXXXXX), registered mobile number, and payment reference.'
         ]
       }
     ]
@@ -224,8 +224,8 @@ export default function LegalPage({ docType = 'privacy' }) {
                 <div className="font-mono text-xs font-bold uppercase tracking-wider text-primary">Official Support &amp; Grievance Desk</div>
                 <div className="text-sm text-white font-semibold">Bengal IT Hub Pvt Ltd</div>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-mono text-text-muted">
-                  <a href="mailto:tickets@bengalithub.com" className="inline-flex items-center gap-1.5 text-info hover:underline">
-                    <Mail className="w-3.5 h-3.5 shrink-0" /> tickets@bengalithub.com
+                  <a href="mailto:bengalithub@gmail.com" className="inline-flex items-center gap-1.5 text-info hover:underline">
+                    <Mail className="w-3.5 h-3.5 shrink-0" /> bengalithub@gmail.com
                   </a>
                   <a href="tel:+919230653975" className="inline-flex items-center gap-1.5 text-primary hover:underline">
                     <Phone className="w-3.5 h-3.5 shrink-0" /> +91 92306 53975
