@@ -28,6 +28,10 @@ import FraudAlertCenter from '../components/analytics/FraudAlertCenter';
 import SaaSSettlementLedger, { PendingPayoutBanner } from '../components/analytics/SaaSSettlementLedger';
 import EventComparisonCards from '../components/analytics/EventComparisonCards';
 import OrganizerPayoutCard from '../components/analytics/OrganizerPayoutCard';
+
+const IST_DATE_FORMATTER = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' });
+const IST_SHORT_DAY_FORMATTER = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' });
+const IST_BOOKED_AT_FORMATTER = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 import { feeEquation } from '../components/analytics/settlementUi';
 import TicketTiersManager from '../components/admin/TicketTiersManager';
 import ShiftsPanel from '../components/admin/ShiftsPanel';
@@ -160,6 +164,7 @@ export default function AdminDashboardPage() {
   const [attendeesDateFrom, setAttendeesDateFrom] = useState('');
   const [attendeesDateTo, setAttendeesDateTo] = useState('');
   const [showDailyBreakdown, setShowDailyBreakdown] = useState(false);
+  const [attendeesLimit, setAttendeesLimit] = useState(50);
   const [attendeesLoading, setAttendeesLoading] = useState(false);
   const [copiedOrderId, setCopiedOrderId] = useState(null);
   const [selectedPass, setSelectedPass] = useState(null);
@@ -1945,8 +1950,7 @@ export default function AdminDashboardPage() {
             const toISTDateKey = (val) => {
               if (!val) return '';
               const d = new Date(val);
-              if (Number.isNaN(d.getTime())) return '';
-              return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(d);
+              return Number.isNaN(d.getTime()) ? '' : IST_DATE_FORMATTER.format(d);
             };
             const istTodayKey = toISTDateKey(Date.now());
             const istYesterdayKey = toISTDateKey(Date.now() - 86400000);
@@ -1975,12 +1979,12 @@ export default function AdminDashboardPage() {
                   return true;
                 })
               : searchResults;
+            const visibleResults = filteredResults.slice(0, attendeesLimit);
 
             const formatBookedAt = (val) => {
               if (!val) return '—';
               const d = new Date(val);
-              if (Number.isNaN(d.getTime())) return '—';
-              return d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+              return Number.isNaN(d.getTime()) ? '—' : IST_BOOKED_AT_FORMATTER.format(d);
             };
 
             const totalAttendees = filteredResults.length;
@@ -2303,7 +2307,7 @@ export default function AdminDashboardPage() {
                         <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-2">
                           {dailyBreakdown.map((d) => {
                             const selected = attendeesDateFrom === d.dateKey && attendeesDateTo === d.dateKey;
-                            const label = new Date(`${d.dateKey}T00:00:00+05:30`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+                            const label = IST_SHORT_DAY_FORMATTER.format(new Date(`${d.dateKey}T00:00:00+05:30`));
                             const pct = Math.max(8, Math.round((d.count / maxDayCount) * 100));
                             return (
                               <button
@@ -2412,7 +2416,7 @@ export default function AdminDashboardPage() {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-white/[0.05]">
-                          {filteredResults.map(p => (
+                          {visibleResults.map(p => (
                             <tr key={p._id} className="adm-pa-row">
                               <td className="py-4 px-5 whitespace-nowrap">
                                 <OrderIdChip id={p.orderId} />
@@ -2473,7 +2477,7 @@ export default function AdminDashboardPage() {
 
                     {/* Mobile cards */}
                     <div className="md:hidden p-3 space-y-3">
-                      {filteredResults.map(p => (
+                      {visibleResults.map(p => (
                         <div key={p._id} className="adm-pa-card rounded-2xl p-4">
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex items-center gap-3 min-w-0">
@@ -2503,6 +2507,29 @@ export default function AdminDashboardPage() {
                         </div>
                       ))}
                     </div>
+                    {filteredResults.length > attendeesLimit && (
+                      <div className="px-5 py-4 border-t border-white/[0.08] bg-black/20 flex flex-wrap items-center justify-between gap-3">
+                        <span className="font-mono text-xs text-text-muted">
+                          Showing <strong className="text-white">{visibleResults.length}</strong> of <strong className="text-white">{filteredResults.length}</strong> passes
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setAttendeesLimit(l => l + 50)}
+                            className="adm-btn adm-btn-sm adm-btn-cyan cursor-pointer"
+                          >
+                            Show 50 more ({filteredResults.length - attendeesLimit} left)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setAttendeesLimit(filteredResults.length)}
+                            className="adm-btn adm-btn-sm adm-btn-ghost cursor-pointer"
+                          >
+                            Show all
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </>
                 )}
               </div>
