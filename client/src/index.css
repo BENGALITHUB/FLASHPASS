@@ -42,6 +42,25 @@
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
+.drawer-in {
+  animation: drawer-in 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  transform-origin: top center;
+}
+.drawer-fade {
+  animation: drawer-fade 0.2s ease-out;
+}
+@keyframes drawer-in {
+  from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes drawer-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer-in, .drawer-fade { animation: none; }
+}
+
 .hero-heading {
   font-size: clamp(1.75rem, 6.9vw, 3.75rem);
 }

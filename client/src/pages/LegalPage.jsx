@@ -1,12 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Shield, ShieldCheck, FileText, RotateCcw, Mail, MapPin, Lock,
+  ArrowRight, ArrowUp, ArrowUpRight, Shield, ShieldCheck, FileText, RotateCcw, Mail, MapPin, Lock,
   CheckCircle2, Phone, CalendarDays, Clock, ListOrdered, Printer, Building2, Ticket, Home, ChevronRight
 } from 'lucide-react';
 import Header from '../components/common/Header';
 import SiteFooter from '../components/landing/SiteFooter';
-import { safeGoBack } from '../utils/navigation';
 
 const TABS = [
   { id: 'privacy', to: '/privacy', label: 'Privacy Policy', short: 'Privacy', icon: Shield, color: '#22D3EE' },
@@ -211,7 +210,6 @@ const DOCS = {
 };
 
 export default function LegalPage({ docType = 'privacy' }) {
-  const navigate = useNavigate();
   const doc = DOCS[docType] || DOCS.privacy;
   const tab = TABS.find((t) => t.id === docType) || TABS[0];
   const { color, icon: DocIcon } = tab;
@@ -265,14 +263,6 @@ export default function LegalPage({ docType = 'privacy' }) {
           {/* Breadcrumb + actions */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6 print:hidden">
             <div className="flex items-center gap-3 min-w-0">
-              <button
-                type="button"
-                onClick={() => safeGoBack(navigate, '/')}
-                aria-label="Go back"
-                className="w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-xl bg-surface-2 border-2 border-border hover:border-[color:var(--c)] text-text-muted hover:text-white hover:-translate-x-0.5 transition-all cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4" />
-              </button>
               <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 font-mono text-[11px] text-text-muted min-w-0">
                 <Link to="/" className="inline-flex items-center gap-1 hover:text-white transition-colors"><Home className="w-3.5 h-3.5" /> Home</Link>
                 <ChevronRight className="w-3 h-3 text-white/25 shrink-0" />
