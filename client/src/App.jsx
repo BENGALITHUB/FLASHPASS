@@ -26,6 +26,7 @@ const PassPage = page(() => import('./pages/PassPage'));
 const MyTicketPage = page(() => import('./pages/MyTicketPage'));
 const CashTokenPage = page(() => import('./pages/CashTokenPage'));
 const OrganizersPage = page(() => import('./pages/OrganizersPage'));
+const LegalPage = page(() => import('./pages/LegalPage'));
 
 // Staff & Operations Pages
 const StaffLoginPage = page(() => import('./pages/StaffLoginPage'));
@@ -79,6 +80,24 @@ const ROUTE_SEO = {
     description: 'Generate a fast cash token and pay at the venue Box Office counter for instant QR pass issuance.',
     robots: 'index, follow',
     canonical: `${SITE_ORIGIN}/cash`
+  },
+  '/privacy': {
+    title: 'Privacy Policy — FlashPass | Bengal IT Hub',
+    description: 'How FlashPass (operated by Bengal IT Hub Pvt Ltd) collects, protects, and uses attendee ticket and payment information.',
+    robots: 'index, follow',
+    canonical: `${SITE_ORIGIN}/privacy`
+  },
+  '/terms': {
+    title: 'Terms & Conditions — FlashPass | Bengal IT Hub',
+    description: 'Event pass validity, anti-passback gate rules, pricing, and venue terms for FlashPass ticketing.',
+    robots: 'index, follow',
+    canonical: `${SITE_ORIGIN}/terms`
+  },
+  '/refund-policy': {
+    title: 'Refund & Cancellation Policy — FlashPass | Bengal IT Hub',
+    description: 'Ticket cancellation, failed/duplicate payment auto-refunds, and event rescheduling policy on FlashPass.',
+    robots: 'index, follow',
+    canonical: `${SITE_ORIGIN}/refund-policy`
   }
 };
 
@@ -139,6 +158,9 @@ export default function App() {
       <Route path="/my-ticket" element={<MyTicketPage />} />
       <Route path="/cash" element={<CashTokenPage />} />
       <Route path="/organizers" element={<OrganizersPage />} />
+      <Route path="/privacy" element={<LegalPage docType="privacy" />} />
+      <Route path="/terms" element={<LegalPage docType="terms" />} />
+      <Route path="/refund-policy" element={<LegalPage docType="refund" />} />
 
       {/* Staff Operations (M5 - M8) */}
       <Route path="/staff" element={<StaffLoginPage />} />

@@ -147,8 +147,15 @@ export default function SiteFooter() {
         </div>
 
         {/* Bottom credits & copyright */}
-        <div className="relative pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono text-[11px] text-text-muted">
-          <div>© 2026 FlashPass Inc. All rights reserved. • Powered by MERN Stack</div>
+        <div className="relative pt-6 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-3 font-mono text-[11px] text-text-muted">
+          <div>© 2026 FlashPass • Operated by <span className="text-white">Bengal IT Hub Pvt Ltd</span></div>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link to="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link>
+            <span className="text-white/20">•</span>
+            <Link to="/terms" className="hover:text-primary transition-colors">Terms &amp; Conditions</Link>
+            <span className="text-white/20">•</span>
+            <Link to="/refund-policy" className="hover:text-primary transition-colors">Refund Policy</Link>
+          </div>
           <div className="flex items-center gap-2">
             <MapPin className="w-3.5 h-3.5 text-accent" />
             <span>Client showcase: <span className="text-white">Kolkata Comics Karnival 7.0</span></span>
