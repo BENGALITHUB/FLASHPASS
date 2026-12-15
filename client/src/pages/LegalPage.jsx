@@ -1,12 +1,13 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Shield, FileText, RotateCcw, Mail, MapPin, Lock, CheckCircle2, Phone } from 'lucide-react';
+import { ArrowLeft, Shield, ShieldCheck, FileText, RotateCcw, Mail, MapPin, Lock, CheckCircle2, Phone } from 'lucide-react';
 import Header from '../components/common/Header';
 import SiteFooter from '../components/landing/SiteFooter';
 import { safeGoBack } from '../utils/navigation';
 
 const TABS = [
   { id: 'privacy', to: '/privacy', label: 'Privacy Policy', icon: Shield },
+  { id: 'data-protection', to: '/data-protection', label: 'Data Protection', icon: ShieldCheck },
   { id: 'terms', to: '/terms', label: 'Terms & Conditions', icon: FileText },
   { id: 'refund', to: '/refund-policy', label: 'Refund & Cancellation', icon: RotateCcw }
 ];
@@ -140,6 +141,50 @@ const DOCS = {
         heading: '5. Payment Support',
         items: [
           'Need help with a pending order or refund status? Contact bengalithub@gmail.com with your Order ID (CC-XXXXXXXX), registered mobile number, and payment reference.'
+        ]
+      }
+    ]
+  },
+  'data-protection': {
+    badge: 'DPDP Act 2023 Compliance',
+    title: 'Data Protection Policy',
+    updated: 'December 15, 2026',
+    intro:
+      'Bengal IT Hub Pvt Ltd (operator of FlashPass) is committed to safeguarding personal data in accordance with the Digital Personal Data Protection Act, 2023 (India) and industry security standards.',
+    sections: [
+      {
+        heading: '1. Data Minimization & Purpose Limitation',
+        items: [
+          'We collect only the minimum personal data required to issue, deliver, and verify event entry passes (Name, 10-digit Mobile Number, Email Address, and Order/Pass ID).',
+          'Attendee data is used strictly for pass issuance, gate verification, ticket recovery, and customer support — never sold or shared with third-party marketers.'
+        ]
+      },
+      {
+        heading: '2. Technical Safeguards & Encryption',
+        items: [
+          'All network traffic is encrypted in transit via HTTPS/TLS.',
+          'Every QR pass is signed using HMAC-SHA256 with a pass-specific nonce to prevent forgery or unauthorized decoding.',
+          'Staff credentials and PINs are hashed with bcrypt, and online payments are processed solely by PCI-DSS compliant gateways (PayU) without storing card or UPI PINs.'
+        ]
+      },
+      {
+        heading: '3. Role-Based Access Control (RBAC)',
+        items: [
+          'Gate scanner volunteers can only validate QR passes at entry/exit and cannot access buyer emails, financial ledgers, or bulk exports.',
+          'Event Admins only access records scoped to their assigned event.'
+        ]
+      },
+      {
+        heading: '4. Data Retention & 90-Day PII Anonymization',
+        items: [
+          'Attendee personally identifiable information (PII) is scheduled for anonymization 90 days after the event concludes, while non-PII financial ledger totals are retained only as required by Indian tax and accounting laws.'
+        ]
+      },
+      {
+        heading: '5. Data Principal Rights & Grievance Redressal',
+        items: [
+          'Under the DPDP Act 2023, you have the right to request access, correction, or erasure of your personal data.',
+          'To exercise these rights or report a security concern, email bengalithub@gmail.com or call +91 92306 53975 (Bengal IT Hub Pvt Ltd, Kolkata). We respond to data requests within 72 hours.'
         ]
       }
     ]

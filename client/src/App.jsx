@@ -98,6 +98,12 @@ const ROUTE_SEO = {
     description: 'Ticket cancellation, failed/duplicate payment auto-refunds, and event rescheduling policy on FlashPass.',
     robots: 'index, follow',
     canonical: `${SITE_ORIGIN}/refund-policy`
+  },
+  '/data-protection': {
+    title: 'Data Protection Policy — FlashPass | Bengal IT Hub',
+    description: 'DPDP Act 2023 compliance, encryption, role-based access, and 90-day PII anonymization on FlashPass.',
+    robots: 'index, follow',
+    canonical: `${SITE_ORIGIN}/data-protection`
   }
 };
 
@@ -159,6 +165,7 @@ export default function App() {
       <Route path="/cash" element={<CashTokenPage />} />
       <Route path="/organizers" element={<OrganizersPage />} />
       <Route path="/privacy" element={<LegalPage docType="privacy" />} />
+      <Route path="/data-protection" element={<LegalPage docType="data-protection" />} />
       <Route path="/terms" element={<LegalPage docType="terms" />} />
       <Route path="/refund-policy" element={<LegalPage docType="refund" />} />
 
