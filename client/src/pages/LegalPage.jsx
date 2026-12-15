@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Shield, FileText, RotateCcw, Mail, MapPin, Lock, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Shield, FileText, RotateCcw, Mail, MapPin, Lock, CheckCircle2, Phone } from 'lucide-react';
 import Header from '../components/common/Header';
 import SiteFooter from '../components/landing/SiteFooter';
 import { safeGoBack } from '../utils/navigation';
@@ -223,12 +223,16 @@ export default function LegalPage({ docType = 'privacy' }) {
               <div className="space-y-1">
                 <div className="font-mono text-xs font-bold uppercase tracking-wider text-primary">Official Support &amp; Grievance Desk</div>
                 <div className="text-sm text-white font-semibold">Bengal IT Hub Pvt Ltd</div>
-                <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-text-muted">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-mono text-text-muted">
                   <a href="mailto:tickets@bengalithub.com" className="inline-flex items-center gap-1.5 text-info hover:underline">
-                    <Mail className="w-3.5 h-3.5" /> tickets@bengalithub.com
+                    <Mail className="w-3.5 h-3.5 shrink-0" /> tickets@bengalithub.com
                   </a>
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-accent" /> Kolkata, West Bengal, India
+                  <a href="tel:+919230653975" className="inline-flex items-center gap-1.5 text-primary hover:underline">
+                    <Phone className="w-3.5 h-3.5 shrink-0" /> +91 92306 53975
+                  </a>
+                  <span className="inline-flex items-start gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5" />
+                    <span>11, Hospital Link Rd, Eastern Park, Patwari Para, Santoshpur, Kolkata, West Bengal 700075, India</span>
                   </span>
                 </div>
               </div>

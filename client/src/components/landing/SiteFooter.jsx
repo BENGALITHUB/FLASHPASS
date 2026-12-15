@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Ticket, QrCode, Zap, Layers, Sparkles, ShieldCheck, ChevronRight, MapPin, MessageCircle } from 'lucide-react';
+import { Ticket, QrCode, Zap, Layers, Sparkles, ShieldCheck, ChevronRight, MapPin, MessageCircle, Mail, Phone } from 'lucide-react';
 import { PremiumPanel } from './Premium';
 
 // Optional WhatsApp community invite link (set VITE_WHATSAPP_COMMUNITY_URL to show the card)
@@ -144,6 +144,23 @@ export default function SiteFooter() {
           className="font-comic text-[18vw] lg:text-[13rem] leading-[0.8] text-center tracking-wider select-none bg-gradient-to-b from-white/[0.09] to-transparent bg-clip-text text-transparent -mb-4"
         >
           FLASHPASS
+        </div>
+
+        {/* Support & Grievance contact bar (PayU / RBI compliance) */}
+        <div className="relative mt-6 mb-2 rounded-2xl bg-white/[0.03] border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-text-muted">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <span className="font-bold text-white">Bengal IT Hub Pvt Ltd</span>
+            <a href="mailto:tickets@bengalithub.com" className="inline-flex items-center gap-1.5 text-info hover:underline">
+              <Mail className="w-3.5 h-3.5 shrink-0" /> tickets@bengalithub.com
+            </a>
+            <a href="tel:+919230653975" className="inline-flex items-center gap-1.5 text-primary hover:underline">
+              <Phone className="w-3.5 h-3.5 shrink-0" /> +91 92306 53975
+            </a>
+          </div>
+          <div className="inline-flex items-start gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5" />
+            <span>11, Hospital Link Rd, Eastern Park, Patwari Para, Santoshpur, Kolkata, West Bengal 700075, India</span>
+          </div>
         </div>
 
         {/* Bottom credits & copyright */}
