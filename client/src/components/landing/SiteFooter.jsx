@@ -282,7 +282,15 @@ export default function SiteFooter() {
           <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
           <div className="flex flex-col lg:flex-row items-center justify-between gap-4 font-mono text-[11px] text-text-muted text-center">
             <div>
-              © 2026 <span className="text-primary font-bold">FlashPass</span> • Operated by <span className="text-white">Bengal IT Hub Pvt Ltd</span>
+              © 2026 <span className="text-primary font-bold">FlashPass</span> • Operated by{' '}
+              <a
+                href="https://bengalithub.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white underline decoration-white/30 underline-offset-4 hover:text-primary hover:decoration-primary transition-colors"
+              >
+                Bengal IT Hub Pvt Ltd
+              </a>
             </div>
             <div className="flex items-center justify-center gap-2">
               <Sparkles className="w-3.5 h-3.5 text-primary shrink-0" />
