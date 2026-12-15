@@ -107,6 +107,7 @@ export default function Header() {
               <div className="flex items-center gap-2">
                 <span className="font-comic text-xl sm:text-3xl text-primary tracking-wide sm:tracking-wider leading-none whitespace-nowrap drop-shadow-[2px_2px_0_#000]">
                   FLASHPASS
+                  <sup aria-label="registered trademark" className="ml-0.5 top-0 align-top font-sans text-[0.42em] font-bold tracking-normal drop-shadow-none">®</sup>
                 </span>
                 <span className="hidden xs:inline-flex items-center gap-1 bg-surface-2 text-text font-mono text-[9px] font-bold px-2 py-0.5 rounded-full border border-border">
                   <span className="w-1.5 h-1.5 rounded-full bg-success animate-ping"></span>
