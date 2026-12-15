@@ -131,7 +131,10 @@ export default function SiteFooter() {
               <div className="w-11 h-11 bg-gradient-to-br from-primary to-exit border-2 border-black rounded-xl flex items-center justify-center shadow-[3px_3px_0_#000] -rotate-6">
                 <Zap className="w-6 h-6 text-black fill-black" />
               </div>
-              <span className="font-comic text-4xl text-primary tracking-wider drop-shadow-[3px_3px_0_#000]">FLASHPASS</span>
+              <span className="font-comic text-4xl text-primary tracking-wider drop-shadow-[3px_3px_0_#000]">
+                FLASHPASS
+                <sup aria-label="registered trademark" className="ml-0.5 -top-[1.1em] font-sans text-[0.4em] font-bold tracking-normal drop-shadow-none">®</sup>
+              </span>
             </div>
             <p className="text-sm text-text-muted leading-relaxed max-w-sm mx-auto md:mx-0">
               The high-throughput, anti-fraud event ticketing and gate ingress operating system. Built for comic-cons, music festivals, college fests and crowded venues.
