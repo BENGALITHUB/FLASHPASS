@@ -164,19 +164,19 @@ export default function SiteFooter() {
         </div>
 
         {/* Bottom credits & copyright */}
-        <div className="relative pt-6 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-3 font-mono text-[11px] text-text-muted">
-          <div>© 2026 FlashPass • Operated by <span className="text-white">Bengal IT Hub Pvt Ltd</span></div>
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-            <Link to="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link>
-            <span className="text-white/20">•</span>
-            <Link to="/data-protection" className="hover:text-primary transition-colors">Data Protection</Link>
-            <span className="text-white/20">•</span>
-            <Link to="/terms" className="hover:text-primary transition-colors">Terms &amp; Conditions</Link>
-            <span className="text-white/20">•</span>
-            <Link to="/refund-policy" className="hover:text-primary transition-colors">Refund Policy</Link>
-          </div>
-          <div className="flex items-center gap-2">
-            <MapPin className="w-3.5 h-3.5 text-accent" />
+        <div className="relative pt-6 border-t border-white/10 flex flex-col xl:flex-row items-center justify-between gap-3 font-mono text-[11px] text-text-muted text-center">
+          <div className="whitespace-nowrap">© 2026 FlashPass • Operated by <span className="text-white">Bengal IT Hub Pvt Ltd</span></div>
+          <nav aria-label="Legal" className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5">
+            <Link to="/privacy" className="whitespace-nowrap hover:text-primary transition-colors">Privacy Policy</Link>
+            <span aria-hidden="true" className="text-white/20">•</span>
+            <Link to="/data-protection" className="whitespace-nowrap hover:text-primary transition-colors">Data Protection</Link>
+            <span aria-hidden="true" className="text-white/20">•</span>
+            <Link to="/terms" className="whitespace-nowrap hover:text-primary transition-colors">Terms &amp; Conditions</Link>
+            <span aria-hidden="true" className="text-white/20">•</span>
+            <Link to="/refund-policy" className="whitespace-nowrap hover:text-primary transition-colors">Refund Policy</Link>
+          </nav>
+          <div className="flex items-center gap-2 whitespace-nowrap">
+            <MapPin className="w-3.5 h-3.5 text-accent shrink-0" />
             <span>Client showcase: <span className="text-white">Kolkata Comics Karnival 7.0</span></span>
           </div>
         </div>
