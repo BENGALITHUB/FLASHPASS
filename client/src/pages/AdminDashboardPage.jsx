@@ -157,6 +157,8 @@ export default function AdminDashboardPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [attendeesChannel, setAttendeesChannel] = useState('');
+  const [attendeesDateFrom, setAttendeesDateFrom] = useState('');
+  const [attendeesDateTo, setAttendeesDateTo] = useState('');
   const [attendeesLoading, setAttendeesLoading] = useState(false);
   const [copiedOrderId, setCopiedOrderId] = useState(null);
   const [selectedPass, setSelectedPass] = useState(null);
@@ -1939,13 +1941,54 @@ export default function AdminDashboardPage() {
           {/* VIEW 3: PASSES & ATTENDEE SEARCH */}
           {/* ======================================================== */}
           {activeTab === 'PASSES' && (() => {
-            const totalAttendees = searchResults.length;
+            const toISTDateKey = (val) => {
+              if (!val) return '';
+              const d = new Date(val);
+              if (Number.isNaN(d.getTime())) return '';
+              return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(d);
+            };
+            const istTodayKey = toISTDateKey(Date.now());
+            const istYesterdayKey = toISTDateKey(Date.now() - 86400000);
+            const istLast7Key = toISTDateKey(Date.now() - 6 * 86400000);
+
+            const dailyMap = new Map();
+            for (const r of searchResults) {
+              const key = toISTDateKey(r.bookedAt);
+              if (!key) continue;
+              const entry = dailyMap.get(key) || { dateKey: key, count: 0, onlineCount: 0, counterCount: 0, amountPaise: 0 };
+              entry.count += 1;
+              if ((r.channel || 'ONLINE') === 'ONLINE') entry.onlineCount += 1;
+              else entry.counterCount += 1;
+              entry.amountPaise += Number(r.amountPaise) || 0;
+              dailyMap.set(key, entry);
+            }
+            const dailyBreakdown = Array.from(dailyMap.values()).sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+
+            const hasDateFilter = Boolean(attendeesDateFrom || attendeesDateTo);
+            const filteredResults = hasDateFilter
+              ? searchResults.filter((r) => {
+                  const key = toISTDateKey(r.bookedAt);
+                  if (!key) return false;
+                  if (attendeesDateFrom && key < attendeesDateFrom) return false;
+                  if (attendeesDateTo && key > attendeesDateTo) return false;
+                  return true;
+                })
+              : searchResults;
+
+            const formatBookedAt = (val) => {
+              if (!val) return '—';
+              const d = new Date(val);
+              if (Number.isNaN(d.getTime())) return '—';
+              return d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+            };
+
+            const totalAttendees = filteredResults.length;
             // A pass counts as checked in once it is scanned in today. Hand-stamp events
             // never scan people out, so presence alone stays OUTSIDE there.
-            const insideCount = searchResults.filter(r => r.presence === 'INSIDE' || r.cameToday).length;
-            const onlineCount = searchResults.filter(r => (r.channel || 'ONLINE') === 'ONLINE').length;
+            const insideCount = filteredResults.filter(r => r.presence === 'INSIDE' || r.cameToday).length;
+            const onlineCount = filteredResults.filter(r => (r.channel || 'ONLINE') === 'ONLINE').length;
             const counterCount = totalAttendees - onlineCount;
-            const totalAmountRupees = (searchResults.reduce((sum, r) => sum + (Number(r.amountPaise) || 0), 0) / 100).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+            const totalAmountRupees = (filteredResults.reduce((sum, r) => sum + (Number(r.amountPaise) || 0), 0) / 100).toLocaleString('en-IN', { maximumFractionDigits: 0 });
             const activeEventLabel = isEventAdmin
               ? (settingsForm.eventName || 'Your Event')
               : (selectedEventScope === 'ALL' ? 'All Events' : (eventsList.find(e => e.eventId === selectedEventScope)?.name || selectedEventScope));
@@ -2101,24 +2144,24 @@ export default function AdminDashboardPage() {
                       <span className="hidden sm:inline px-2.5 font-mono text-[10px] font-bold uppercase tracking-wider text-text-muted">Export</span>
                       <button
                         type="button"
-                        disabled={searchResults.length === 0}
-                        onClick={() => exportAttendeesCSV(searchResults, activeEventLabel)}
+                        disabled={filteredResults.length === 0}
+                        onClick={() => exportAttendeesCSV(filteredResults, activeEventLabel)}
                         className="adm-pa-export"
                       >
                         <Download className="w-3.5 h-3.5" /> CSV
                       </button>
                       <button
                         type="button"
-                        disabled={searchResults.length === 0}
-                        onClick={() => exportAttendeesExcel(searchResults, activeEventLabel)}
+                        disabled={filteredResults.length === 0}
+                        onClick={() => exportAttendeesExcel(filteredResults, activeEventLabel)}
                         className="adm-pa-export adm-pa-export-green"
                       >
                         <FileSpreadsheet className="w-3.5 h-3.5" /> Excel
                       </button>
                       <button
                         type="button"
-                        disabled={searchResults.length === 0}
-                        onClick={() => exportAttendeesPDF(searchResults, activeEventLabel)}
+                        disabled={filteredResults.length === 0}
+                        onClick={() => exportAttendeesPDF(filteredResults, activeEventLabel)}
                         className="adm-pa-export adm-pa-export-magenta"
                       >
                         <FileText className="w-3.5 h-3.5" /> PDF
@@ -2175,6 +2218,110 @@ export default function AdminDashboardPage() {
                       {attendeesLoading ? 'SEARCHING' : 'SEARCH'}
                     </button>
                   </form>
+
+                  {/* Date Filter Bar + Quick Presets */}
+                  <div className="mt-3 pt-3 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-text-muted mr-1 flex items-center gap-1">
+                        <Calendar className="w-3.5 h-3.5 text-primary" /> Date:
+                      </span>
+                      {[
+                        { label: 'All Dates', from: '', to: '' },
+                        { label: 'Today', from: istTodayKey, to: istTodayKey },
+                        { label: 'Yesterday', from: istYesterdayKey, to: istYesterdayKey },
+                        { label: 'Last 7 Days', from: istLast7Key, to: istTodayKey }
+                      ].map((preset) => {
+                        const isActive = attendeesDateFrom === preset.from && attendeesDateTo === preset.to;
+                        return (
+                          <button
+                            key={preset.label}
+                            type="button"
+                            onClick={() => { setAttendeesDateFrom(preset.from); setAttendeesDateTo(preset.to); }}
+                            className={`px-2.5 py-1.5 rounded-xl font-mono text-[11px] font-bold border transition-all cursor-pointer ${
+                              isActive
+                                ? 'bg-primary text-black border-black shadow-[2px_2px_0_#000]'
+                                : 'bg-white/[0.04] border-white/10 text-text-muted hover:text-white hover:border-white/25'
+                            }`}
+                          >
+                            {preset.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                      <label className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-text-muted">
+                        From
+                        <input
+                          type="date"
+                          value={attendeesDateFrom}
+                          max={attendeesDateTo || undefined}
+                          onChange={(e) => setAttendeesDateFrom(e.target.value)}
+                          className="h-9 bg-[#0B0B14] border border-[#2e2e4d] rounded-xl px-2.5 text-xs text-white"
+                        />
+                      </label>
+                      <label className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-text-muted">
+                        To
+                        <input
+                          type="date"
+                          value={attendeesDateTo}
+                          min={attendeesDateFrom || undefined}
+                          onChange={(e) => setAttendeesDateTo(e.target.value)}
+                          className="h-9 bg-[#0B0B14] border border-[#2e2e4d] rounded-xl px-2.5 text-xs text-white"
+                        />
+                      </label>
+                      {hasDateFilter && (
+                        <button
+                          type="button"
+                          onClick={() => { setAttendeesDateFrom(''); setAttendeesDateTo(''); }}
+                          className="h-9 px-2.5 rounded-xl bg-danger/15 border border-danger/40 text-danger text-[11px] font-bold hover:bg-danger/25 transition-all cursor-pointer inline-flex items-center gap-1"
+                        >
+                          <X className="w-3.5 h-3.5" /> Clear
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Date-wise Ticket Count Strip (click any date to filter) */}
+                  {dailyBreakdown.length > 0 && (
+                    <div className="mt-3 pt-3 border-t border-white/[0.07]">
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-text-muted">
+                          Date-wise bookings ({dailyBreakdown.length} {dailyBreakdown.length === 1 ? 'day' : 'days'}) — tap a date to filter
+                        </span>
+                      </div>
+                      <div className="flex items-stretch gap-2 overflow-x-auto pb-1">
+                        {dailyBreakdown.map((d) => {
+                          const selected = attendeesDateFrom === d.dateKey && attendeesDateTo === d.dateKey;
+                          const label = new Date(`${d.dateKey}T00:00:00+05:30`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+                          return (
+                            <button
+                              key={d.dateKey}
+                              type="button"
+                              onClick={() => {
+                                if (selected) {
+                                  setAttendeesDateFrom('');
+                                  setAttendeesDateTo('');
+                                } else {
+                                  setAttendeesDateFrom(d.dateKey);
+                                  setAttendeesDateTo(d.dateKey);
+                                }
+                              }}
+                              className={`shrink-0 rounded-xl px-3 py-2 border text-left transition-all cursor-pointer ${
+                                selected
+                                  ? 'bg-primary/15 border-primary text-white shadow-[0_0_12px_rgba(255,214,10,0.2)]'
+                                  : 'bg-[#0B0B14] border-[#2e2e4d] hover:border-info/60 text-text-muted hover:text-white'
+                              }`}
+                            >
+                              <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-info">{label}</div>
+                              <div className="font-bold text-sm text-white leading-tight mt-0.5">{d.count} {d.count === 1 ? 'pass' : 'passes'}</div>
+                              <div className="font-mono text-[10px] text-primary mt-0.5">₹{Math.round(d.amountPaise / 100).toLocaleString('en-IN')}</div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -2184,7 +2331,7 @@ export default function AdminDashboardPage() {
                   <div className="flex items-center gap-2.5">
                     <span className="adm-chip adm-chip-cyan">
                       <ShieldCheck className="w-3 h-3" />
-                      {searchResults.length.toLocaleString('en-IN')} verified
+                      {filteredResults.length.toLocaleString('en-IN')} verified
                     </span>
                     <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-text-muted">Buyer records</span>
                   </div>
@@ -2212,19 +2359,19 @@ export default function AdminDashboardPage() {
                       </div>
                     ))}
                   </div>
-                ) : searchResults.length === 0 ? (
+                ) : filteredResults.length === 0 ? (
                   <div className="py-16 px-6 text-center">
                     <div className="w-16 h-16 mx-auto rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center mb-4">
                       <Users className="w-7 h-7 text-text-muted/60" />
                     </div>
                     <p className="font-comic text-xl text-white tracking-wide">NO RECORDS FOUND</p>
                     <p className="text-xs font-mono text-text-muted mt-1.5">
-                      {searchQuery || attendeesChannel ? 'Nothing matches this search or channel filter.' : 'Passes will appear here as soon as they are booked.'}
+                      {searchQuery || attendeesChannel || hasDateFilter ? 'Nothing matches this search, channel or date filter.' : 'Passes will appear here as soon as they are booked.'}
                     </p>
-                    {(searchQuery || attendeesChannel) && (
+                    {(searchQuery || attendeesChannel || hasDateFilter) && (
                       <button
                         type="button"
-                        onClick={() => { setSearchQuery(''); setAttendeesChannel(''); loadAttendees(undefined, '', ''); }}
+                        onClick={() => { setSearchQuery(''); setAttendeesChannel(''); setAttendeesDateFrom(''); setAttendeesDateTo(''); loadAttendees(undefined, '', ''); }}
                         className="adm-btn adm-btn-sm adm-btn-ghost mt-4 cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" /> Clear filters
@@ -2248,10 +2395,11 @@ export default function AdminDashboardPage() {
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-white/[0.05]">
-                          {searchResults.map(p => (
+                          {filteredResults.map(p => (
                             <tr key={p._id} className="adm-pa-row">
                               <td className="py-4 px-5 whitespace-nowrap">
                                 <OrderIdChip id={p.orderId} />
+                                <span className="mt-1.5 block text-[10px] text-text-muted">{formatBookedAt(p.bookedAt)}</span>
                               </td>
                               <td className="py-4 px-4">
                                 <div className="flex items-center gap-3">
@@ -2308,7 +2456,7 @@ export default function AdminDashboardPage() {
 
                     {/* Mobile cards */}
                     <div className="md:hidden p-3 space-y-3">
-                      {searchResults.map(p => (
+                      {filteredResults.map(p => (
                         <div key={p._id} className="adm-pa-card rounded-2xl p-4">
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex items-center gap-3 min-w-0">
