@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Ticket, QrCode, Zap, Layers, Sparkles, ShieldCheck, ChevronRight, MapPin, MessageCircle, Mail, Phone, Shield, Lock, FileText, RotateCcw, ArrowUpRight, Clock, Heart } from 'lucide-react';
+import { Ticket, QrCode, Zap, Layers, Sparkles, ShieldCheck, ChevronRight, MapPin, MessageCircle, Mail, Phone } from 'lucide-react';
 import { PremiumPanel } from './Premium';
 
 // Optional WhatsApp community invite link (set VITE_WHATSAPP_COMMUNITY_URL to show the card)
@@ -146,99 +146,38 @@ export default function SiteFooter() {
           FLASHPASS
         </div>
 
-        {/* Support & Grievance desk (PayU / RBI compliance) */}
-        <section aria-labelledby="footer-support" className="relative mt-6">
-          <div className="flex flex-wrap items-end justify-between gap-2 mb-3">
-            <div>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-accent">Support &amp; Grievance</span>
-              <h4 id="footer-support" className="font-comic text-2xl text-white uppercase tracking-wide leading-none mt-1">
-                Bengal IT Hub <span className="text-primary">Pvt Ltd</span>
-              </h4>
-            </div>
-            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-text-muted">
-              <Clock className="w-3.5 h-3.5 text-info" /> Replies within 24–48 hrs
-            </span>
+        {/* Support & Grievance contact bar (PayU / RBI compliance) */}
+        <div className="relative mt-6 mb-2 rounded-2xl bg-white/[0.03] border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-text-muted">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <span className="font-bold text-white">Bengal IT Hub Pvt Ltd</span>
+            <a href="mailto:bengalithub@gmail.com" className="inline-flex items-center gap-1.5 text-info hover:underline">
+              <Mail className="w-3.5 h-3.5 shrink-0" /> bengalithub@gmail.com
+            </a>
+            <a href="tel:+919230653975" className="inline-flex items-center gap-1.5 text-primary hover:underline">
+              <Phone className="w-3.5 h-3.5 shrink-0" /> +91 92306 53975
+            </a>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.6fr] gap-3">
-            {[
-              { href: 'mailto:bengalithub@gmail.com', icon: Mail, color: '#22D3EE', label: 'Email us', value: 'bengalithub@gmail.com' },
-              { href: 'tel:+919230653975', icon: Phone, color: '#FFD60A', label: 'Call us', value: '+91 92306 53975' },
-              {
-                href: 'https://www.google.com/maps/search/?api=1&query=11+Hospital+Link+Rd+Santoshpur+Kolkata+700075',
-                icon: MapPin, color: '#FF2E88', label: 'Registered office', external: true,
-                value: '11, Hospital Link Rd, Eastern Park, Patwari Para, Santoshpur, Kolkata, West Bengal 700075, India'
-              }
-            ].map(({ href, icon: Icon, color, label, value, external }) => (
-              <a
-                key={label}
-                href={href}
-                {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
-                style={{ '--c': color }}
-                className="group/card relative flex items-start gap-3 p-3.5 rounded-2xl bg-white/[0.03] border-2 border-white/10 hover:border-[color:var(--c)] hover:bg-white/[0.06] hover:-translate-y-0.5 hover:shadow-[4px_4px_0_var(--c)] transition-all sm:last:col-span-2 lg:last:col-span-1"
-              >
-                <span
-                  className="w-10 h-10 rounded-xl flex items-center justify-center border-2 border-black shadow-[2px_2px_0_#000] shrink-0 group-hover/card:-rotate-6 transition-transform"
-                  style={{ background: color }}
-                >
-                  <Icon className="w-5 h-5 text-black" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-mono text-[10px] font-bold uppercase tracking-[0.18em]" style={{ color }}>{label}</span>
-                  <span className="block text-[13px] text-white leading-snug mt-0.5 break-words">{value}</span>
-                </span>
-                <ArrowUpRight className="w-4 h-4 text-white/30 shrink-0 group-hover/card:text-[color:var(--c)] group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5 transition-all" />
-              </a>
-            ))}
+          <div className="inline-flex items-start gap-1.5">
+            <MapPin className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5" />
+            <span>11, Hospital Link Rd, Eastern Park, Patwari Para, Santoshpur, Kolkata, West Bengal 700075, India</span>
           </div>
-        </section>
-
-        {/* Legal links */}
-        <nav aria-label="Legal" className="relative mt-8 flex flex-wrap items-center justify-center gap-2.5">
-          {[
-            { to: '/privacy', label: 'Privacy Policy', icon: Shield, color: '#22D3EE' },
-            { to: '/data-protection', label: 'Data Protection', icon: Lock, color: '#16A34A' },
-            { to: '/terms', label: 'Terms & Conditions', icon: FileText, color: '#FFD60A' },
-            { to: '/refund-policy', label: 'Refund Policy', icon: RotateCcw, color: '#FF2E88' }
-          ].map(({ to, label, icon: Icon, color }) => (
-            <Link
-              key={to}
-              to={to}
-              style={{ '--c': color }}
-              className="group/legal inline-flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full bg-white/[0.04] border-2 border-white/10 font-mono text-[11px] font-bold uppercase tracking-wider text-text-muted whitespace-nowrap hover:text-white hover:border-[color:var(--c)] hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--c)] focus-visible:outline-none focus-visible:border-[color:var(--c)] focus-visible:text-white transition-all"
-            >
-              <span
-                className="w-6 h-6 rounded-full flex items-center justify-center bg-white/5 group-hover/legal:bg-[color:var(--c)] transition-colors"
-              >
-                <Icon className="w-3.5 h-3.5 text-[color:var(--c)] group-hover/legal:text-black transition-colors" />
-              </span>
-              {label}
-            </Link>
-          ))}
-        </nav>
+        </div>
 
         {/* Bottom credits & copyright */}
-        <div className="relative mt-8 pt-6">
-          <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" />
-          <div className="flex flex-col lg:flex-row items-center justify-between gap-4 font-mono text-[11px] text-text-muted text-center">
-            <div>
-              © 2026 <span className="text-primary font-bold">FlashPass</span> • Operated by <span className="text-white">Bengal IT Hub Pvt Ltd</span>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              {[
-                { icon: ShieldCheck, text: 'Secure payments', cls: 'text-success border-success/30 bg-success/10' },
-                { icon: Lock, text: 'SSL encrypted', cls: 'text-info border-info/30 bg-info/10' },
-                { icon: Heart, text: 'Made in Kolkata', cls: 'text-accent border-accent/30 bg-accent/10' }
-              ].map(({ icon: Icon, text, cls }) => (
-                <span key={text} className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider ${cls}`}>
-                  <Icon className="w-3 h-3" /> {text}
-                </span>
-              ))}
-            </div>
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-3.5 h-3.5 text-primary shrink-0" />
-              <span>Client showcase: <span className="text-white">Kolkata Comics Karnival 7.0</span></span>
-            </div>
+        <div className="relative pt-6 border-t border-white/10 flex flex-col xl:flex-row items-center justify-between gap-3 font-mono text-[11px] text-text-muted text-center">
+          <div className="whitespace-nowrap">© 2026 FlashPass • Operated by <span className="text-white">Bengal IT Hub Pvt Ltd</span></div>
+          <nav aria-label="Legal" className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5">
+            <Link to="/privacy" className="whitespace-nowrap hover:text-primary transition-colors">Privacy Policy</Link>
+            <span aria-hidden="true" className="text-white/20">•</span>
+            <Link to="/data-protection" className="whitespace-nowrap hover:text-primary transition-colors">Data Protection</Link>
+            <span aria-hidden="true" className="text-white/20">•</span>
+            <Link to="/terms" className="whitespace-nowrap hover:text-primary transition-colors">Terms &amp; Conditions</Link>
+            <span aria-hidden="true" className="text-white/20">•</span>
+            <Link to="/refund-policy" className="whitespace-nowrap hover:text-primary transition-colors">Refund Policy</Link>
+          </nav>
+          <div className="flex items-center gap-2 whitespace-nowrap">
+            <MapPin className="w-3.5 h-3.5 text-accent shrink-0" />
+            <span>Client showcase: <span className="text-white">Kolkata Comics Karnival 7.0</span></span>
           </div>
         </div>
       </div>
