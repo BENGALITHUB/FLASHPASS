@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Ticket, QrCode, Zap, Layers, Sparkles, ShieldCheck, ChevronRight, ChevronDown, MapPin, MessageCircle, Mail, Phone,
-  Shield, Lock, FileText, RotateCcw, ArrowUpRight, ArrowUp, Clock, Heart
+  Shield, Lock, FileText, RotateCcw, ArrowUpRight, ArrowUp, Clock
 } from 'lucide-react';
 import { PremiumPanel } from './Premium';
 
@@ -280,17 +280,6 @@ export default function SiteFooter() {
           <div className="flex flex-col lg:flex-row items-center justify-between gap-4 font-mono text-[11px] text-text-muted text-center">
             <div>
               © 2026 <span className="text-primary font-bold">FlashPass</span> • Operated by <span className="text-white">Bengal IT Hub Pvt Ltd</span>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
-              {[
-                { icon: ShieldCheck, text: 'Secure payments', cls: 'text-success border-success/30 bg-success/10' },
-                { icon: Lock, text: 'SSL encrypted', cls: 'text-info border-info/30 bg-info/10' },
-                { icon: Heart, text: 'Made in Kolkata', cls: 'text-accent border-accent/30 bg-accent/10' }
-              ].map(({ icon: Icon, text, cls }) => (
-                <span key={text} className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider whitespace-nowrap ${cls}`}>
-                  <Icon className="w-3 h-3" /> {text}
-                </span>
-              ))}
             </div>
             <div className="flex items-center justify-center gap-2">
               <Sparkles className="w-3.5 h-3.5 text-primary shrink-0" />
