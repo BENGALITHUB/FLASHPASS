@@ -22,7 +22,11 @@ const call = async (fn, req) => {
   return { code, out };
 };
 
-await Event.create({ eventId: 'comics-carnival', name: 'CC', venue: 'V', basePricePaise: 5000, platformFeePaise: 200 });
+// Event days a week from now: the default dates in settings eventually pass, and a
+// pass bought after an event has ended gets no badge, so these tests would break
+const day = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+const eventDays = [1, 2, 3].map(d => ({ day: d, date: day(6 + d) }));
+await Event.create({ eventId: 'comics-carnival', name: 'CC', venue: 'V', basePricePaise: 5000, platformFeePaise: 200, eventDays });
 // Create collections up front: a transaction cannot create them on first write
 await Promise.all(['passes', 'ledgerentries', 'adminsettings'].map(c => mongoose.connection.createCollection(c).catch(() => {})));
 

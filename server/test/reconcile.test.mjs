@@ -17,7 +17,11 @@ const { LedgerEntry } = await imp('src/models/LedgerEntry.js');
 const R = await imp('src/services/reconcile.service.js');
 const { getOrderStatus } = await imp('src/controllers/order.controller.js');
 
-await Event.create({ eventId: 'comics-carnival', name: 'CC', venue: 'V', basePricePaise: 5000, platformFeePaise: 200 });
+// Event days a week from now: the default dates in settings eventually pass, and a
+// pass bought after an event has ended gets no badge, so these tests would break
+const day = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
+const eventDays = [1, 2, 3].map(d => ({ day: d, date: day(6 + d) }));
+await Event.create({ eventId: 'comics-carnival', name: 'CC', venue: 'V', basePricePaise: 5000, platformFeePaise: 200, eventDays });
 
 // Mock PayU: answers from this table, records every call
 const payu = {}; const calls = [];
