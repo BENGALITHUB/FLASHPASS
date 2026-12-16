@@ -8,7 +8,7 @@ export const STALL_OPTIONS = [
   { id: 'PREMIUM_3_5X2', label: 'Premium Stall (3.5×2 sq m)', priceRupees: 13250, emoji: '✨' },
   { id: 'PREMIUM_4_5X2', label: 'Premium Stall (4.5×2 sq m)', priceRupees: 18800, emoji: '💎' },
   { id: 'PREMIUM_7X2', label: 'Premium Stall (7×2 sq m)', priceRupees: 25300, emoji: '👑' },
-  { id: 'FOOD_STALL', label: 'Food Stall (10×8 sq ft)', priceRupees: 30000, emoji: '🍔' }
+  { id: 'FOOD_STALL', label: 'Food Stall (10×8 sq ft)', priceRupees: 50000, emoji: '🍔' }
 ];
 
 // Older inquiries were sent with these booth types before the price list existed
