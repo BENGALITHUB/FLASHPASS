@@ -21,7 +21,7 @@ const QUICK_TAGS = [
 const SOCIAL_LINKS = [
   {
     name: 'Instagram',
-    href: 'https://www.instagram.com/bengalithub',
+    href: 'https://www.instagram.com/bengalithub?jplx=cW9kZGM1am0xdHlr',
     bgStyle: {
       background: 'linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%)'
     },
@@ -33,7 +33,7 @@ const SOCIAL_LINKS = [
   },
   {
     name: 'Facebook',
-    href: 'https://www.facebook.com/bengalithub',
+    href: 'https://www.facebook.com/profile.php?id=61585519843303',
     bgStyle: { background: '#1877F2' },
     icon: (
       <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white" aria-hidden="true">
@@ -43,7 +43,7 @@ const SOCIAL_LINKS = [
   },
   {
     name: 'LinkedIn',
-    href: 'https://www.linkedin.com/company/bengalithub',
+    href: 'https://www.linkedin.com/company/bengal-it-hub/posts/?viewAsMember=true',
     bgStyle: { background: '#0A66C2' },
     icon: (
       <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white" aria-hidden="true">
