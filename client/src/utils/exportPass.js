@@ -171,11 +171,22 @@ const buildPassPDF = async (pass, qrDataUrl) => {
   doc.setTextColor(245, 245, 250);
   if (brandImg) {
     try {
+      const leftText = 'Powered by';
+      const rightText = 'BENGAL IT HUB';
+      const leftW = doc.getTextWidth(leftText);
+      const rightW = doc.getTextWidth(rightText);
+      const boxW = 6.2;
+      const boxH = 5.6;
+      const gap = 1.8;
+      const totalW = leftW + gap + boxW + gap + rightW;
+      const startX = 52.5 - totalW / 2;
+      const boxX = startX + leftW + gap;
+
+      doc.text(leftText, startX, 140, { align: 'left' });
       doc.setFillColor(255, 255, 255);
-      doc.roundedRect(38.5, 136.2, 6.2, 5.6, 0.8, 0.8, 'F');
-      doc.addImage(brandImg, 'PNG', 39, 136.5, 5.2, 5.0);
-      doc.text('Powered by', 37, 140, { align: 'right' });
-      doc.text('BENGAL IT HUB', 46.5, 140, { align: 'left' });
+      doc.roundedRect(boxX, 136.2, boxW, boxH, 0.8, 0.8, 'F');
+      doc.addImage(brandImg, 'PNG', boxX + 0.5, 136.5, 5.2, 5.0);
+      doc.text(rightText, boxX + boxW + gap, 140, { align: 'left' });
     } catch {
       doc.text('Powered by Bengal IT Hub', 52.5, 140, { align: 'center' });
     }
