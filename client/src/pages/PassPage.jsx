@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useParams, Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { api } from '../services/api';
 import { io } from 'socket.io-client';
 import QRCode from 'qrcode';
@@ -10,6 +10,7 @@ const loadExport = () => import('../utils/exportPass');
 // Every pass in a group carries its event, so its PDF, picture and message name the right event.
 const withEvent = (list, event) => list.map(p => (p.event ? p : { ...p, event }));
 import Header from '../components/common/Header';
+import FeedbackPopupModal from '../components/common/FeedbackPopupModal';
 import './PassPage.css';
 import {
   Download, Image, Share2, Copy, Check, Maximize2, X, Sun, Wifi,
@@ -22,6 +23,7 @@ export default function PassPage() {
   const [searchParams] = useSearchParams();
   const phoneParam = searchParams.get('phone');
   const navigate = useNavigate();
+  const location = useLocation();
   const [passData, setPassData] = useState(null);
   const [groupPasses, setGroupPasses] = useState([]);
   const [activePassIndex, setActivePassIndex] = useState(0);
@@ -42,6 +44,26 @@ export default function PassPage() {
   // Merch Voucher QR preview
   const [selectedVoucher, setSelectedVoucher] = useState(null);
   const [voucherQrUrl, setVoucherQrUrl] = useState('');
+
+  // Post-booking software feedback popup (blurred QR behind for 6s before X appears)
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+
+  useEffect(() => {
+    if (loading || !passData) return;
+    const isFreshBooking = Boolean(location.state?.justBooked) || searchParams.get('feedback') === '1';
+    if (!isFreshBooking) return;
+    try {
+      if (localStorage.getItem(`fp_fb_done_${orderId}`)) return;
+    } catch (e) {}
+    setShowFeedbackModal(true);
+  }, [loading, passData, orderId, location.state, searchParams]);
+
+  const handleCloseFeedback = () => {
+    try {
+      localStorage.setItem(`fp_fb_done_${orderId}`, '1');
+    } catch (e) {}
+    setShowFeedbackModal(false);
+  };
 
   // 1. Fetch Pass details and setup offline cache
   useEffect(() => {
@@ -290,7 +312,7 @@ export default function PassPage() {
       <Header />
       <div className="pp-atmosphere pointer-events-none fixed inset-0 -z-10" aria-hidden="true" />
 
-      <main className="relative max-w-md mx-auto w-full px-4 py-5 flex-1">
+      <main className={`relative max-w-md mx-auto w-full px-4 py-5 flex-1 transition-all duration-500 ${showFeedbackModal ? 'blur-md select-none pointer-events-none' : ''}`}>
         {/* Top Back & Navigation Bar */}
         <div className="flex items-center justify-between mb-4 px-1">
           <button
@@ -795,6 +817,12 @@ export default function PassPage() {
           </div>
         </div>
       )}
+      {/* Post-Booking Software Feedback Popup */}
+      <FeedbackPopupModal
+        isOpen={showFeedbackModal}
+        onClose={handleCloseFeedback}
+        passData={currentPass || passData}
+      />
     </div>
   );
 }

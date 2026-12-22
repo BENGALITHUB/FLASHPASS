@@ -18,7 +18,7 @@ import {
   Sliders, Lock, Eye, Check, ChevronRight, Zap, BarChart3, TrendingUp, Activity, PieChart, Radio, Building2, Sparkles, ChevronDown,
   Bell, Tag, ShoppingBag, HeartHandshake, FileText, Printer, Volume2, Store, Phone, Mail, Send, MessageSquare, Trash2, ExternalLink, Clock,
   Shirt, Coffee, Car, Crown, Pencil, EyeOff, CreditCard, Key,
-  Copy, IndianRupee, FileSpreadsheet, ShieldCheck
+  Copy, IndianRupee, FileSpreadsheet, ShieldCheck, Star
 } from 'lucide-react';
 import IngressVelocityChart from '../components/analytics/IngressVelocityChart';
 import GateCongestionHeatmap from '../components/analytics/GateCongestionHeatmap';
@@ -561,6 +561,35 @@ export default function AdminDashboardPage() {
       setAttendeesLoading(false);
     }
   };
+
+  // Platform / Software Feedback State
+  const [feedbackData, setFeedbackData] = useState({ items: [], stats: { total: 0, averageRating: 0, distribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } } });
+  const [feedbackLoading, setFeedbackLoading] = useState(false);
+  const [feedbackStarFilter, setFeedbackStarFilter] = useState('ALL');
+
+  const loadFeedback = async (starOverride) => {
+    setFeedbackLoading(true);
+    try {
+      const effectiveScope = isEventAdmin
+        ? (currentUser?.assignedEventId || '__no-event__')
+        : (selectedEventScope || 'ALL');
+      const star = starOverride !== undefined ? starOverride : feedbackStarFilter;
+      const params = { eventId: effectiveScope };
+      if (star !== 'ALL') params.rating = star;
+      const res = await api.adminGetFeedback(params);
+      setFeedbackData(res || { items: [], stats: { total: 0, averageRating: 0, distribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } } });
+    } catch (e) {
+      console.error('Failed to load feedback', e);
+    } finally {
+      setFeedbackLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'FEEDBACK' && currentUser?.role) {
+      loadFeedback();
+    }
+  }, [activeTab, selectedEventScope, feedbackStarFilter, currentUser?.role]);
 
   useEffect(() => {
     if (activeTab === 'PASSES' && currentUser?.role) {
@@ -1109,6 +1138,7 @@ export default function AdminDashboardPage() {
   const menuItems = [
     { id: 'DASHBOARD', group: 'Monitor', label: isEventAdmin ? 'Overview & Payouts' : 'Overview', icon: LayoutDashboard, badge: null },
     { id: 'ANALYTICS', group: 'Monitor', label: 'Live Charts & Radar', icon: BarChart3, badge: 'LIVE', live: true },
+    { id: 'FEEDBACK', group: 'Monitor', label: 'User Feedback', icon: Star, badge: feedbackData.stats?.total || null },
     ...(isSuperAdmin ? [{ id: 'EVENTS', group: 'Sell', label: 'Events SaaS', icon: Calendar, badge: eventsList.length }] : []),
     { id: 'PASSES', group: 'Sell', label: 'Passes & Attendees', icon: Ticket, badge: null },
     { id: 'LEDGER', group: 'Sell', label: isEventAdmin ? 'Earnings & Settlement' : 'Financial Ledger', icon: DollarSign, badge: `₹${isEventAdmin ? (metrics?.ledger?.organizerRupees || '0') : (metrics?.ledger?.grossRupees || '0')}` },
@@ -3325,6 +3355,124 @@ export default function AdminDashboardPage() {
                     </div>
                   ))}
                 </div>
+              </div>
+            </div>
+          )}
+
+          {/* ======================================================== */}
+          {/* VIEW: SOFTWARE FEEDBACK */}
+          {/* ======================================================== */}
+          {activeTab === 'FEEDBACK' && (
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-4 p-5 rounded-3xl bg-surface border-2 border-border shadow-[4px_4px_0_#000]">
+                <div>
+                  <h3 className="font-comic text-2xl text-primary">FLASHPASS SOFTWARE FEEDBACK</h3>
+                  <p className="text-xs font-mono text-text-muted">
+                    Post-booking ratings &amp; comments collected from buyers right after ticket purchase.
+                  </p>
+                </div>
+                <button type="button" onClick={() => loadFeedback()} className="adm-btn adm-btn-ghost adm-btn-sm">
+                  <RefreshCw className={`w-4 h-4 ${feedbackLoading ? 'animate-spin' : ''}`} /> Refresh
+                </button>
+              </div>
+
+              {/* Rating Summary Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="p-5 rounded-2xl bg-surface border-2 border-border flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-2xl bg-primary/15 border border-primary/40 flex items-center justify-center text-primary">
+                    <Star className="w-7 h-7 fill-primary" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-mono uppercase text-text-muted">Average Rating</div>
+                    <div className="font-comic text-3xl text-white">
+                      {feedbackData.stats?.averageRating || 0} <span className="text-base text-text-muted">/ 5</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="p-5 rounded-2xl bg-surface border-2 border-border flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-2xl bg-info/15 border border-info/40 flex items-center justify-center text-info">
+                    <MessageSquare className="w-7 h-7" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-mono uppercase text-text-muted">Total Responses</div>
+                    <div className="font-comic text-3xl text-white">{feedbackData.stats?.total || 0}</div>
+                  </div>
+                </div>
+                <div className="p-4 rounded-2xl bg-surface border-2 border-border space-y-1.5">
+                  {[5, 4, 3, 2, 1].map((s) => {
+                    const count = feedbackData.stats?.distribution?.[s] || 0;
+                    const total = feedbackData.stats?.total || 1;
+                    const pct = Math.round((count / total) * 100);
+                    return (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => setFeedbackStarFilter(feedbackStarFilter === String(s) ? 'ALL' : String(s))}
+                        className={`w-full flex items-center gap-2 text-[11px] font-mono rounded px-1.5 py-0.5 transition-colors ${
+                          feedbackStarFilter === String(s) ? 'bg-primary/20 text-primary' : 'hover:bg-white/5 text-text-muted'
+                        }`}
+                      >
+                        <span className="w-7 text-left font-bold">{s}★</span>
+                        <div className="flex-1 h-2 rounded-full bg-white/10 overflow-hidden">
+                          <div className="h-full bg-primary rounded-full" style={{ width: `${pct}%` }} />
+                        </div>
+                        <span className="w-8 text-right">{count}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Feedback List */}
+              <div className="rounded-2xl bg-surface border-2 border-border overflow-hidden">
+                {feedbackLoading ? (
+                  <div className="p-10 text-center font-mono text-xs text-text-muted">Loading feedback...</div>
+                ) : (feedbackData.items || []).length === 0 ? (
+                  <div className="p-10 text-center font-mono text-xs text-text-muted">
+                    No feedback submitted yet{feedbackStarFilter !== 'ALL' ? ` for ${feedbackStarFilter}★` : ''}.
+                  </div>
+                ) : (
+                  <div className="divide-y divide-border">
+                    {feedbackData.items.map((fb) => (
+                      <div key={fb.feedbackId || fb._id} className="p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div className="space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-0.5 text-primary">
+                              {Array.from({ length: 5 }).map((_, i) => (
+                                <Star key={i} className={`w-3.5 h-3.5 ${i < fb.rating ? 'fill-primary text-primary' : 'text-white/20'}`} />
+                              ))}
+                            </span>
+                            <span className="font-bold text-sm text-white">{fb.holderName || 'Guest'}</span>
+                            {fb.orderId && (
+                              <span className="px-2 py-0.5 rounded bg-white/5 border border-white/10 font-mono text-[10px] text-info">
+                                {fb.orderId}
+                              </span>
+                            )}
+                            {fb.eventName && (
+                              <span className="font-mono text-[10px] text-text-muted">• {fb.eventName}</span>
+                            )}
+                          </div>
+                          {fb.tags?.length > 0 && (
+                            <div className="flex flex-wrap gap-1">
+                              {fb.tags.map((t) => (
+                                <span key={t} className="px-2 py-0.5 rounded-full bg-info/10 border border-info/30 font-mono text-[10px] text-info">
+                                  {t}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                          {fb.comment && (
+                            <p className="text-xs text-text leading-relaxed">{fb.comment}</p>
+                          )}
+                        </div>
+                        <div className="font-mono text-[10px] text-text-muted shrink-0 text-right">
+                          <div>{fb.createdAt ? IST_BOOKED_AT_FORMATTER.format(new Date(fb.createdAt)) : ''}</div>
+                          {fb.phone && <div>{fb.phone}</div>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           )}

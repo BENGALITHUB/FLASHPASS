@@ -117,9 +117,9 @@ export default function PaymentConfirmingPage() {
       colors: ['#FFD60A', '#FF2E88', '#22D3EE', '#16A34A', '#FFFFFF']
     });
 
-    // Flip to pass page after 600ms
+    // Flip to pass page after 600ms (flag justBooked so feedback popup appears once over blurred QR)
     setTimeout(() => {
-      navigate(`/pass/${orderId}`);
+      navigate(`/pass/${orderId}`, { state: { justBooked: true } });
     }, 600);
   };
 

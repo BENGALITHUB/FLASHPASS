@@ -16,6 +16,7 @@ import gateRoutes from './routes/gate.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import inquiryRoutes from './routes/inquiry.routes.js';
+import feedbackRoutes from './routes/feedback.routes.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -65,6 +66,7 @@ app.use('/api/v1/gate', gateRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/inquiries', inquiryRoutes);
+app.use('/api/v1/feedback', feedbackRoutes);
 
 // Production Static Serving (cPanel / AWS Compatibility)
 // If client/dist exists, Express will serve the React frontend seamlessly

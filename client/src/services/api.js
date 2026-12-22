@@ -502,6 +502,23 @@ export const api = {
     return handleResponse(res);
   },
 
+  // Platform / Software Feedback
+  submitFeedback: async (data) => {
+    const res = await fetch(`${BASE_URL}/feedback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return handleResponse(res);
+  },
+
+  adminGetFeedback: async (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    const qs = query ? `?${query}` : '';
+    const res = await fetch(`${BASE_URL}/feedback${qs}`, { headers: getHeaders() });
+    return handleResponse(res);
+  },
+
   // Staff account security
   adminResetStaffPin: async (userId, newPin, adminPin) => {
     const res = await fetch(`${BASE_URL}/admin/users/${encodeURIComponent(userId)}/pin`, { method: 'POST', headers: getHeaders(null, adminPin), body: JSON.stringify({ newPin }) });
