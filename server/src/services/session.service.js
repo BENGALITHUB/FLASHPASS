@@ -18,10 +18,10 @@ export const SESSION_COOKIE = 'fp_session';
 
 const HOUR = 60 * 60 * 1000;
 const LIFETIMES = {
-  [ROLES.SUPER_ADMIN]: { absolute: 12 * HOUR, idle: 2 * HOUR },
-  [ROLES.EVENT_ADMIN]: { absolute: 12 * HOUR, idle: 2 * HOUR },
-  [ROLES.CASHIER]: { absolute: 16 * HOUR, idle: 4 * HOUR },
-  [ROLES.GATE]: { absolute: 16 * HOUR, idle: 4 * HOUR }
+  [ROLES.SUPER_ADMIN]: { absolute: 24 * HOUR, idle: 6 * HOUR },
+  [ROLES.EVENT_ADMIN]: { absolute: 24 * HOUR, idle: 6 * HOUR },
+  [ROLES.CASHIER]: { absolute: 24 * HOUR, idle: 12 * HOUR },
+  [ROLES.GATE]: { absolute: 24 * HOUR, idle: 12 * HOUR }
 };
 const lifetimeFor = (role) => LIFETIMES[role] || { absolute: 8 * HOUR, idle: 2 * HOUR };
 const TOUCH_EVERY_MS = 60 * 1000;
@@ -115,7 +115,7 @@ const isHttps = (req) =>
 
 const cookieOptions = (req, maxAge) => ({
   httpOnly: true,
-  sameSite: 'strict',
+  sameSite: 'lax',
   secure: isHttps(req),
   path: '/',
   ...(maxAge !== undefined ? { maxAge } : {})

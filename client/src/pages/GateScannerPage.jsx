@@ -66,21 +66,44 @@ export default function GateScannerPage() {
     };
     ping();
     const interval = setInterval(ping, 8000);
-    const tick = setInterval(() => setTick(t => t + 1), 5000); // refresh the "offline for Ns" text
     window.addEventListener('online', ping);
     window.addEventListener('offline', markOffline);
     return () => {
       cancelled = true;
       clearInterval(interval);
-      clearInterval(tick);
       window.removeEventListener('online', ping);
       window.removeEventListener('offline', markOffline);
     };
   }, []);
+
+  // Only tick the "offline for Ns" label when actually offline (avoids 5s re-renders while scanning)
+  useEffect(() => {
+    if (!offlineSince) return;
+    const tick = setInterval(() => setTick(t => t + 1), 5000);
+    return () => clearInterval(tick);
+  }, [offlineSince]);
   const offlineSeconds = offlineSince ? Math.round((Date.now() - offlineSince) / 1000) : 0;
 
   const html5QrCodeRef = useRef(null);
   const lastScannedRef = useRef({ code: '', time: 0 });
+  const isProcessingRef = useRef(false);
+
+  const pauseScanner = () => {
+    try {
+      if (html5QrCodeRef.current?.isScanning) {
+        html5QrCodeRef.current.pause(true);
+      }
+    } catch {}
+  };
+
+  const resumeScanner = () => {
+    isProcessingRef.current = false;
+    try {
+      if (html5QrCodeRef.current?.getState?.() === 3) { // Html5QrcodeScannerState.PAUSED = 3
+        html5QrCodeRef.current.resume();
+      }
+    } catch {}
+  };
 
   useEffect(() => {
     document.title = 'Gate Ingress Scanner — FlashPass';
@@ -121,13 +144,16 @@ export default function GateScannerPage() {
     setIsSetup(true);
     setTimeout(async () => {
       try {
-        const scanner = new Html5Qrcode('qr-reader-container');
+        const scanner = new Html5Qrcode('qr-reader-container', {
+          verbose: false,
+          experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+        });
         html5QrCodeRef.current = scanner;
 
         await scanner.start(
           { facingMode: 'environment' },
           {
-            fps: 15,
+            fps: 10,
             qrbox: { width: 250, height: 250 }
           },
           onScanSuccess,
@@ -140,11 +166,14 @@ export default function GateScannerPage() {
   };
 
   const onScanSuccess = async (decodedText) => {
+    if (isProcessingRef.current) return;
     const now = Date.now();
     if (lastScannedRef.current.code === decodedText && now - lastScannedRef.current.time < 3000) {
       return;
     }
+    isProcessingRef.current = true;
     lastScannedRef.current = { code: decodedText, time: now };
+    pauseScanner();
 
     if (mode === 'MERCH') {
       await processMerchScan(decodedText);
@@ -213,7 +242,7 @@ export default function GateScannerPage() {
         message: `CLAIM CONFIRMED: ${res.item?.name || 'Voucher Item'} (Qty: ${res.item?.quantity || 1}) marked as claimed! Hand item over now.`,
       });
       playSuccessChime();
-      setTimeout(() => setScanResult(null), 3000);
+      setTimeout(() => { setScanResult(null); resumeScanner(); }, 2500);
     } catch (err) {
       setScanResult({
         result: 'MERCH_ERROR',
@@ -228,15 +257,15 @@ export default function GateScannerPage() {
 
     if (res.result === 'ENTRY_OK') {
       playSuccessChime();
-      setTimeout(() => setScanResult(null), 1200);
+      setTimeout(() => { setScanResult(null); resumeScanner(); }, 1100);
     } else if (res.result === 'EXIT_OK' || res.result === 'EVACUATION_EXIT') {
       playExitChime();
-      setTimeout(() => setScanResult(null), 1400);
+      setTimeout(() => { setScanResult(null); resumeScanner(); }, 1300);
     } else if (res.result === 'NO_CONNECTION') {
       playWarningTone(); // not the fraud buzzer: the pass may be fine, the network isn't
     } else if (res.result === 'EXIT_NOT_INSIDE' || res.result === 'EXIT_NOT_NEEDED') {
       playWarningTone();
-      setTimeout(() => setScanResult(null), 1800);
+      setTimeout(() => { setScanResult(null); resumeScanner(); }, 1600);
     } else if (res.result === 'ZONE_ACCESS_DENIED') {
       playRejectionBuzzer();
     } else {
@@ -539,6 +568,7 @@ export default function GateScannerPage() {
           onClick={() => {
             if (scanResult.result !== 'ENTRY_OK' && scanResult.result !== 'EXIT_OK' && scanResult.result !== 'MERCH_CLAIMED') {
               setScanResult(null);
+              resumeScanner();
             }
           }}
           className={`fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-center select-none cursor-pointer animate-in fade-in zoom-in-95 duration-100 ${

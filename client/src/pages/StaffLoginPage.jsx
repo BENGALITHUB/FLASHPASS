@@ -36,7 +36,25 @@ export default function StaffLoginPage() {
 
   useEffect(() => {
     document.title = 'Staff Portal — FlashPass';
-  }, []);
+    // Auto-resume active staff session so gate/cashier crew don't have to re-enter PIN
+    const hasExpired = new URLSearchParams(window.location.search).has('expired');
+    if (hasExpired || !localStorage.getItem('cc_staff_user')) return;
+    let cancelled = false;
+    api.getMe()
+      .then((user) => {
+        if (cancelled || !user?.role) return;
+        localStorage.setItem('cc_staff_user', JSON.stringify(user));
+        if (user.role === 'SUPER_ADMIN' || user.role === 'EVENT_ADMIN') navigate('/admin', { replace: true });
+        else if (user.role === 'CASHIER') navigate('/pos', { replace: true });
+        else navigate('/gate', { replace: true });
+      })
+      .catch(() => {
+        if (!cancelled) {
+          try { localStorage.removeItem('cc_staff_user'); } catch {}
+        }
+      });
+    return () => { cancelled = true; };
+  }, [navigate]);
 
   // Physical keyboard drives the keypad unless the user is typing in a field
   useEffect(() => {
