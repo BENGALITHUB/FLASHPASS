@@ -176,7 +176,7 @@ export const walkinSale = async (req, res) => {
     if (guestName.length > 60) throw posError('Guest name must be 60 characters or fewer.', 'INVALID_NAME');
     checkGuestNames(guestNames);
     if (guestPhone && !/^[6-9]\d{9}$/.test(guestPhone)) throw posError('Enter a valid 10-digit mobile number, or leave it blank.', 'INVALID_PHONE');
-    if (!EMAIL_REGEX.test(guestEmail)) throw posError('Enter a valid email address for the guest.', 'INVALID_EMAIL');
+    if (guestEmail && !EMAIL_REGEX.test(guestEmail)) throw posError('Enter a valid email address for the guest, or leave it blank.', 'INVALID_EMAIL');
     if (requestId !== undefined && (typeof requestId !== 'string' || !/^[a-zA-Z0-9-]{16,80}$/.test(requestId))) throw posError('Invalid sale reference. Start a new sale.', 'INVALID_REQUEST');
     const posRequestId = requestId ? `${req.user._id}:${requestId}` : undefined;
     // A retry after a lost response returns the existing receipt, never another ticket.

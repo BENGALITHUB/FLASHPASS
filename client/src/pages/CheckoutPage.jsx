@@ -285,7 +285,7 @@ export default function CheckoutPage() {
         if (!firstErrorField) firstErrorField = `attendee_${idx}_phone`;
       }
       const cleanEmail = (att.email || '').trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
         errs[`attendee_${idx}_email`] = `Attendee #${idx + 1} valid email required`;
         if (!firstErrorField) firstErrorField = `attendee_${idx}_email`;
       }
@@ -353,7 +353,8 @@ export default function CheckoutPage() {
   const tiers = eventData?.ticketTiers?.length > 0 ? eventData.ticketTiers : [generalPass];
   const addOns = eventData?.addOns || [];
 
-  const leadReady = attendees[0]?.name?.trim().length >= 2 && /^[6-9]\d{9}$/.test((attendees[0]?.phone || '').replace(/\D/g, '')) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((attendees[0]?.email || '').trim());
+  const leadEmail = (attendees[0]?.email || '').trim();
+  const leadReady = attendees[0]?.name?.trim().length >= 2 && /^[6-9]\d{9}$/.test((attendees[0]?.phone || '').replace(/\D/g, '')) && (!leadEmail || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(leadEmail));
   const hasErrors = Object.keys(errors).some(k => Boolean(errors[k]));
   const selectedTierDetails = tiers.find(tier => tier.tierId === selectedTierId) || currentTier;
 
@@ -783,10 +784,10 @@ export default function CheckoutPage() {
                               <div className="sm:col-span-2">
                                 <div className="flex justify-between items-center mb-1.5">
                                   <label htmlFor={`attendee_${idx}_email`} className="block text-[10px] font-mono uppercase tracking-wider text-text-muted font-bold">
-                                    Email address <span style={{ color: a }}>*</span>
+                                    Email address <span className="text-text-muted/60 font-normal">(optional)</span>
                                   </label>
                                   {isLead ? (
-                                    <span className="text-[10px] text-info font-mono">Pass &amp; receipt sent here</span>
+                                    <span className="text-[10px] text-info font-mono">Pass &amp; receipt sent if entered</span>
                                   ) : attendees[0]?.email ? (
                                     <button
                                       type="button"
@@ -803,9 +804,8 @@ export default function CheckoutPage() {
                                   <input
                                     id={`attendee_${idx}_email`}
                                     type="email"
-                                    required
                                     autoComplete={isLead ? 'email' : 'off'}
-                                    placeholder="you@email.com"
+                                    placeholder="you@email.com (optional)"
                                     value={att.email}
                                     onChange={(e) => handleAttendeeChange(idx, 'email', e.target.value)}
                                     className={`${fieldCls} pl-10 ${errors[`attendee_${idx}_email`] ? 'border-danger ring-2 ring-danger/40' : 'border-white/10'}`}

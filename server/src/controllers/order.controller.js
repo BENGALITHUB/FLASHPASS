@@ -45,7 +45,7 @@ const checkAttendees = attendees => {
       return { code: 'INVALID_PHONE', message: `Enter a valid 10-digit mobile number for attendee #${i + 1}` };
     }
     const email = typeof a?.email === 'string' ? a.email.trim() : '';
-    if (!EMAIL_REGEX.test(email)) {
+    if (email && !EMAIL_REGEX.test(email)) {
       return { code: 'INVALID_EMAIL', message: `Enter a valid email address for attendee #${i + 1}` };
     }
   }
@@ -132,7 +132,7 @@ export const createOrder = async (req, res) => {
       return errorResponse(res, `Name must be ${MAX_NAME_LENGTH} characters or fewer`, 'INVALID_NAME', 400);
     }
     const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
-    if (!EMAIL_REGEX.test(cleanEmail)) {
+    if (cleanEmail && !EMAIL_REGEX.test(cleanEmail)) {
       return errorResponse(res, 'Enter a valid email address', 'INVALID_EMAIL', 400);
     }
     // Every guest's name, mobile, and email go on their own pass, so check them here as well as in the form.

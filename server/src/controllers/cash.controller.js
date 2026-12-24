@@ -27,7 +27,7 @@ export const createCashToken = async (req, res) => {
     }
 
     const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       return errorResponse(res, 'Enter a valid email address', 'INVALID_EMAIL', 400);
     }
 

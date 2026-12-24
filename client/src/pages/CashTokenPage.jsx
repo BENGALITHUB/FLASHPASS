@@ -91,7 +91,7 @@ export default function CashTokenPage() {
       alert('Please enter your full name and 10-digit mobile number.');
       return;
     }
-    if (!formData.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+    if (formData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
       alert('Please enter a valid email address.');
       return;
     }
@@ -177,12 +177,11 @@ export default function CashTokenPage() {
 
                 <div>
                   <label className="block text-xs font-mono uppercase text-text-muted mb-1 font-bold">
-                    Email Address *
+                    Email Address (Optional)
                   </label>
                   <input
                     type="email"
-                    required
-                    placeholder="you@email.com"
+                    placeholder="you@email.com (optional)"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     className="w-full bg-surface-2 border-2 border-border rounded-xl px-3.5 py-2.5 text-text placeholder-text-muted/50 focus:outline-none focus:border-warning text-base"

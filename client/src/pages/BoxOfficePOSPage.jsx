@@ -169,7 +169,7 @@ export default function BoxOfficePOSPage() {
             <span aria-hidden="true">#{i + 1}</span>
             <input form="pos-payment-form" required aria-label={`Name on ticket ${i + 1}`} placeholder={`Guest #${i + 1} Name *`} autoComplete="off" maxLength={60} value={g.name || ''} disabled={Boolean(busy)} onChange={e => updateGroupGuest(i, 'name', e.target.value)} />
             <input form="pos-payment-form" required type="tel" inputMode="numeric" aria-label={`Mobile on ticket ${i + 1}`} placeholder="10-digit Mobile *" autoComplete="off" maxLength={10} value={g.phone || ''} disabled={Boolean(busy)} onChange={e => updateGroupGuest(i, 'phone', e.target.value.replace(/\D/g, ''))} />
-            <input form="pos-payment-form" required type="email" aria-label={`Email on ticket ${i + 1}`} placeholder="Email *" autoComplete="off" value={g.email || ''} disabled={Boolean(busy)} onChange={e => updateGroupGuest(i, 'email', e.target.value)} />
+            <input form="pos-payment-form" type="email" aria-label={`Email on ticket ${i + 1}`} placeholder="Email (optional)" autoComplete="off" value={g.email || ''} disabled={Boolean(busy)} onChange={e => updateGroupGuest(i, 'email', e.target.value)} />
           </div>
         );
       })}</div>
@@ -183,14 +183,14 @@ export default function BoxOfficePOSPage() {
   const isValidEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim());
   const nameValid = guest.name.trim().length >= 2;
   const phoneValid = /^[6-9]\d{9}$/.test(guest.phone);
-  const emailValid = isValidEmail(guest.email);
+  const emailValid = !String(guest.email || '').trim() || isValidEmail(guest.email);
   const groupValid = quantity <= 1 || Array.from({ length: quantity - 1 }, (_, idx) => {
     const i = idx + 1;
     const g = groupGuests[i] || {};
     const n = (g.name || '').trim();
     const p = (g.phone || '').replace(/\D/g, '');
     const em = (g.email || '').trim();
-    return n.length >= 2 && /^[6-9]\d{9}$/.test(p) && isValidEmail(em);
+    return n.length >= 2 && /^[6-9]\d{9}$/.test(p) && (!em || isValidEmail(em));
   }).every(Boolean);
   const sufficientCash = cashPaise !== null && Number.isSafeInteger(amount) && cashPaise >= amount;
   const canConfirm = ready && sufficientCash && groupValid && (mode !== 'walkin' || (nameValid && phoneValid && emailValid)) && !busy;
@@ -467,7 +467,7 @@ export default function BoxOfficePOSPage() {
                 <label htmlFor="pos-guest-name">Guest name <span>required</span></label><input id="pos-guest-name" ref={nameRef} autoFocus={!TOKEN_SALES} form="pos-payment-form" required placeholder="Full Name *" autoComplete="off" maxLength={60} value={guest.name} disabled={Boolean(busy)} onChange={e => setGuest({ ...guest, name: e.target.value })} />
                 <label htmlFor="pos-guest-phone">Mobile number <span>required</span></label><div className="pos-phone-input"><span>+91</span><input id="pos-guest-phone" form="pos-payment-form" required type="tel" inputMode="numeric" placeholder="10-digit mobile number *" autoComplete="off" maxLength={10} aria-invalid={Boolean(guest.phone) && !phoneValid} aria-describedby={!phoneValid ? 'pos-phone-error' : undefined} value={guest.phone} disabled={Boolean(busy)} onChange={e => setGuest({ ...guest, phone: e.target.value.replace(/\D/g, '') })} /></div>
                 {guest.phone && !phoneValid && <p id="pos-phone-error" className="pos-field-error">Enter 10 digits starting with 6, 7, 8 or 9.</p>}
-                <label htmlFor="pos-guest-email">Email address <span>required</span></label><input id="pos-guest-email" form="pos-payment-form" required type="email" placeholder="guest@email.com *" autoComplete="off" value={guest.email} disabled={Boolean(busy)} onChange={e => setGuest({ ...guest, email: e.target.value })} />
+                <label htmlFor="pos-guest-email">Email address <span>optional</span></label><input id="pos-guest-email" form="pos-payment-form" type="email" placeholder="guest@email.com (optional)" autoComplete="off" value={guest.email} disabled={Boolean(busy)} onChange={e => setGuest({ ...guest, email: e.target.value })} />
                 {guest.email && !emailValid && <p className="pos-field-error">Enter a valid email address.</p>}
                 {/* mobile error handled above */}
                 {groupFields(guest.name.trim() || 'Walk-in Guest', guest.phone, guest.email.trim())}
@@ -501,7 +501,7 @@ export default function BoxOfficePOSPage() {
               <div className={`pos-cash-input ${cash && !sufficientCash ? 'has-error' : ''}`}><span>₹</span><input ref={cashRef} id="pos-cash" type="text" inputMode="decimal" autoComplete="off" placeholder="0.00" value={cash} disabled={!ready || Boolean(busy)} onChange={e => { if (/^\d{0,8}(\.\d{0,2})?$/.test(e.target.value)) setCash(e.target.value); }} aria-invalid={Boolean(cash && !sufficientCash)} aria-describedby="pos-cash-help" /><Banknote size={20} /></div>
               <div className="pos-quick-cash"><button type="button" disabled={!ready || Boolean(busy)} onClick={() => setCash((amount / 100).toFixed(2))}>Exact amount</button>{[100, 200, 500, 1000, 2000, 5000].filter(value => value * 100 >= (amount || 0)).slice(0, 3).map(value => <button type="button" key={value} disabled={!ready || Boolean(busy)} onClick={() => setCash(String(value))}>₹{value}</button>)}</div>
               <div className={`pos-change ${ready && sufficientCash ? 'is-ready' : ''}`}><div><RotateCcw size={15} /><span>Change to return</span></div><strong>{receipt ? formatMoney(Math.round(Number(receipt.changeRupees) * 100)) : ready && sufficientCash ? formatMoney(cashPaise - amount) : '₹0.00'}</strong></div>
-              <p id="pos-cash-help" className={`pos-payment-help ${(cash && !sufficientCash) || (ready && sufficientCash && !canConfirm) ? 'pos-field-error' : ''}`}>{receipt ? 'Open the ticket or start the next sale.' : !ready ? (TOKEN_SALES ? 'Select a walk-in or find a token to continue.' : 'Waiting for the counter to open.') : !cash ? 'Enter the cash received or choose an amount above.' : !sufficientCash ? `Collect ${formatMoney(Math.max(0, amount - (cashPaise || 0)))} more to continue.` : mode === 'walkin' && (!nameValid || !phoneValid || !emailValid) ? 'Enter valid lead guest name, 10-digit mobile & email.' : !groupValid ? `Fill valid name, 10-digit mobile & email for ${quantity === 2 ? 'Guest #2' : `Guests #2–#${quantity}`}.` : 'Return the change shown above to your guest.'}</p>
+              <p id="pos-cash-help" className={`pos-payment-help ${(cash && !sufficientCash) || (ready && sufficientCash && !canConfirm) ? 'pos-field-error' : ''}`}>{receipt ? 'Open the ticket or start the next sale.' : !ready ? (TOKEN_SALES ? 'Select a walk-in or find a token to continue.' : 'Waiting for the counter to open.') : !cash ? 'Enter the cash received or choose an amount above.' : !sufficientCash ? `Collect ${formatMoney(Math.max(0, amount - (cashPaise || 0)))} more to continue.` : mode === 'walkin' && (!nameValid || !phoneValid || !emailValid) ? 'Enter valid lead guest name & 10-digit mobile.' : !groupValid ? `Fill valid name & 10-digit mobile for ${quantity === 2 ? 'Guest #2' : `Guests #2–#${quantity}`}.` : 'Return the change shown above to your guest.'}</p>
               <button type="submit" className="pos-button pos-button-primary pos-confirm" disabled={!canConfirm}>{busy === 'confirm' ? <Loader2 size={18} className="pos-spin" /> : receipt ? <CheckCircle2 size={18} /> : <Check size={18} />}{busy === 'confirm' ? 'Issuing ticket…' : receipt ? 'Ticket issued' : saleQuantity > 1 ? `Confirm cash & issue ${saleQuantity} tickets` : 'Confirm cash & issue ticket'}{!receipt && <ArrowRight size={17} />}</button>
               <div className="pos-confirm-note"><ShieldCheck size={12} /> Confirm only after receiving cash</div>
             </form>

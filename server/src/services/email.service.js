@@ -105,7 +105,7 @@ const buildPassEmailHtml = ({ pass, eventName, eventDates, venue, passUrl, siteU
 </html>`;
 };
 
-const sendViaZeptoMail = async ({ toEmail, toName, subject, htmlbody, qrBase64 }) => {
+const sendViaZeptoMail = async ({ toEmail, toName, subject, htmlbody, qrBase64, orderId }) => {
   const rawToken = (process.env.ZEPTOMAIL_TOKEN || '').trim();
   if (!rawToken) return { skipped: true, reason: 'ZEPTOMAIL_TOKEN not set' };
 
@@ -115,6 +115,7 @@ const sendViaZeptoMail = async ({ toEmail, toName, subject, htmlbody, qrBase64 }
   const apiUrl = (process.env.ZEPTOMAIL_API_URL || 'https://api.zeptomail.in/v1.1/email').trim();
   const fromAddress = (process.env.MAIL_FROM || 'tickets@bengalithub.com').trim();
   const fromName = (process.env.MAIL_FROM_NAME || 'FlashPass — Bengal IT Hub').trim();
+  const qrFilename = `FlashPass-QR-${orderId || 'pass'}.png`;
 
   const payload = {
     from: { address: fromAddress, name: fromName },
@@ -125,7 +126,13 @@ const sendViaZeptoMail = async ({ toEmail, toName, subject, htmlbody, qrBase64 }
       inline_images: [{
         mime_type: 'image/png',
         content: qrBase64,
-        cid: 'passqr'
+        cid: 'passqr',
+        name: qrFilename
+      }],
+      attachments: [{
+        name: qrFilename,
+        content: qrBase64,
+        mime_type: 'image/png'
       }]
     } : {})
   };
@@ -189,7 +196,8 @@ export const sendTicketEmails = async ({ order, passes = [], event = null }) => 
         toName: pass.holderName,
         subject: `Your Pass for ${eventName} (${pass.orderId})`,
         htmlbody,
-        qrBase64
+        qrBase64,
+        orderId: pass.orderId
       });
     } catch (err) {
       console.error(`[Email] Failed to send pass ${pass.orderId} to ${recipientEmail}:`, err.message);
