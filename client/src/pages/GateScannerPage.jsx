@@ -87,11 +87,13 @@ export default function GateScannerPage() {
   const html5QrCodeRef = useRef(null);
   const lastScannedRef = useRef({ code: '', time: 0 });
   const isProcessingRef = useRef(false);
+  const [cameraError, setCameraError] = useState('');
 
   const pauseScanner = () => {
     try {
       if (html5QrCodeRef.current?.isScanning) {
-        html5QrCodeRef.current.pause(true);
+        // pause(false) pauses decoding without stopping/blacking out the <video> stream on Brave/Android
+        html5QrCodeRef.current.pause(false);
       }
     } catch {}
   };
@@ -140,30 +142,64 @@ export default function GateScannerPage() {
     };
   }, [navigate]);
 
-  const startCamera = async () => {
-    setIsSetup(true);
-    setTimeout(async () => {
-      try {
-        const scanner = new Html5Qrcode('qr-reader-container', {
-          verbose: false,
-          experimentalFeatures: { useBarCodeDetectorIfSupported: true }
-        });
-        html5QrCodeRef.current = scanner;
-
-        await scanner.start(
-          { facingMode: 'environment' },
-          {
-            fps: 10,
-            qrbox: { width: 250, height: 250 }
-          },
-          onScanSuccess,
-          () => {} // Ignore scan failure frames
-        );
-      } catch (err) {
-        console.error('Camera start error', err);
+  const initCameraStream = async () => {
+    setCameraError('');
+    try {
+      if (html5QrCodeRef.current) {
+        try {
+          if (html5QrCodeRef.current.isScanning) {
+            await html5QrCodeRef.current.stop();
+          }
+        } catch {}
+        try { html5QrCodeRef.current.clear(); } catch {}
       }
-    }, 150);
+
+      const scanner = new Html5Qrcode('qr-reader-container', { verbose: false });
+      html5QrCodeRef.current = scanner;
+      const scanCfg = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+      try {
+        await scanner.start({ facingMode: 'environment' }, scanCfg, onScanSuccess, () => {});
+      } catch (primaryErr) {
+        // Fallback: enumerate cameras (fixes Brave/Android OverconstrainedError)
+        const cameras = await Html5Qrcode.getCameras();
+        if (!cameras?.length) throw primaryErr;
+        const backCam = cameras.find(c => /back|rear|environment/i.test(c.label)) || cameras[cameras.length - 1];
+        await scanner.start(backCam.id, scanCfg, onScanSuccess, () => {});
+      }
+    } catch (err) {
+      console.error('Camera start error', err);
+      const msg = String(err?.message || err || '');
+      if (/Permission|NotAllowed|denied/i.test(msg)) {
+        setCameraError('Camera permission blocked. Allow Camera in browser site settings, then tap Retry.');
+      } else if (/NotReadable|in use|AbortError/i.test(msg)) {
+        setCameraError('Camera is busy in another app/tab. Close other camera apps and tap Retry.');
+      } else {
+        setCameraError('Could not start camera. Tap Retry or use Enter Order ID.');
+      }
+    }
   };
+
+  const startCamera = () => {
+    setIsSetup(true);
+    setTimeout(initCameraStream, 150);
+  };
+
+  // Recover black/dead camera stream when volunteer returns to the tab or unlocks phone
+  useEffect(() => {
+    if (!isSetup) return;
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      const video = document.querySelector('#qr-reader-container video');
+      const tracks = video?.srcObject?.getVideoTracks?.() || [];
+      const streamDead = !video || tracks.length === 0 || tracks.every(t => t.readyState === 'ended');
+      if (streamDead) {
+        initCameraStream();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [isSetup]);
 
   const onScanSuccess = async (decodedText) => {
     if (isProcessingRef.current) return;
@@ -484,7 +520,24 @@ export default function GateScannerPage() {
               <div className="relative w-full h-full rounded-3xl overflow-hidden bg-black">
                 <div id="qr-reader-container" className="w-full h-full"></div>
                 {/* Overlay only — the camera feed underneath is untouched */}
-                <div className="gs-cam-line pointer-events-none absolute inset-x-6" aria-hidden="true" />
+                {!cameraError && (
+                  <div className="gs-cam-line pointer-events-none absolute inset-x-6" aria-hidden="true" />
+                )}
+                {cameraError && (
+                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-5 text-center bg-black/90">
+                    <Camera className="w-10 h-10 text-danger mb-2" />
+                    <p className="font-mono text-xs font-bold text-white leading-relaxed mb-3">
+                      {cameraError}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={initCameraStream}
+                      className="px-4 py-2 rounded-xl bg-primary text-black font-comic text-base uppercase tracking-wider shadow-lg"
+                    >
+                      Retry Camera
+                    </button>
+                  </div>
+                )}
               </div>
               <span className="gs-cam-corner gs-tl" aria-hidden="true" />
               <span className="gs-cam-corner gs-tr" aria-hidden="true" />
