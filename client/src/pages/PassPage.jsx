@@ -436,7 +436,7 @@ export default function PassPage() {
                 </span>
               </div>
               <span className="pp-tier shrink-0 inline-flex items-center gap-1 rounded-full px-3 py-1 font-comic text-sm tracking-wider uppercase">
-                ★ {currentPass.badge || (isVip ? 'VIP SUPERFAN' : isCosplay ? 'COSPLAY CREATOR' : 'GENERAL PASS')}
+                ★ {currentPass.badge || (isVip ? 'VIP SUPERFAN' : isCosplay ? 'COSPLAY CREATOR' : 'GENERAL PASS')}{(currentPass.groupSize || 1) > 1 ? ` • ADMIT ${currentPass.groupSize}` : ''}
               </span>
             </div>
 

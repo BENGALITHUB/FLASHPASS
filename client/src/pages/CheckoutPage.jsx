@@ -124,19 +124,9 @@ export default function CheckoutPage() {
     return () => clearTimeout(t);
   }, [eventData]);
 
-  // Adjust attendees array when group size or group booking toggle changes
+  // Single Group QR: always keep 1 lead attendee form regardless of groupSize (1..8)
   useEffect(() => {
-    if (!isGroupBooking) {
-      setAttendees(prev => [prev[0] || { name: '', phone: '', email: '' }]);
-    } else {
-      setAttendees(prev => {
-        const next = [...prev];
-        while (next.length < groupSize) {
-          next.push({ name: '', phone: '', email: '' });
-        }
-        return next.slice(0, groupSize);
-      });
-    }
+    setAttendees(prev => [prev[0] || { name: '', phone: '', email: '' }]);
   }, [isGroupBooking, groupSize]);
 
   // Active Ticket Tier
@@ -243,7 +233,8 @@ export default function CheckoutPage() {
       const currentAddOnsTotalPaise = Object.values(selectedAddOns).reduce((acc, item) => {
         return acc + (item.unitPricePaise * item.quantity);
       }, 0);
-      const totalEligiblePaise = (currentTier.pricePaise * attendees.length) + currentAddOnsTotalPaise;
+      const selectedCount = isGroupBooking ? groupSize : 1;
+      const totalEligiblePaise = (currentTier.pricePaise * selectedCount) + currentAddOnsTotalPaise;
       const res = await api.validateCoupon(couponCode.trim(), totalEligiblePaise, eventId);
       setAppliedCoupon(res);
       setCouponError('');
@@ -262,7 +253,7 @@ export default function CheckoutPage() {
   };
 
   // Calculations
-  const passCount = attendees.length;
+  const passCount = isGroupBooking ? groupSize : 1;
   const ticketsSubtotalPaise = currentTier.pricePaise * passCount;
   const platformFeePaise = (currentTier.platformFeePaise || 200) * passCount;
 
@@ -346,7 +337,8 @@ export default function CheckoutPage() {
         phone: lead.phone,
         email: lead.email || undefined,
         tierId: currentTier.tierId,
-        isGroupBooking: isGroupBooking && attendees.length > 1,
+        isGroupBooking: isGroupBooking && groupSize > 1,
+        passesCount: isGroupBooking ? groupSize : 1,
         attendees: attendees.map((a, i) => ({
           name: a.name,
           phone: a.phone,
@@ -676,7 +668,7 @@ export default function CheckoutPage() {
                             How many passes?
                           </span>
                           <span className="mt-1.5 block text-xs sm:text-[13px] text-white/80 leading-snug">
-                            Tap <strong className="text-primary">1</strong> for solo or <strong className="text-info">2–8</strong> for friends — everyone gets their <strong className="text-info">own QR pass</strong>.
+                            Tap <strong className="text-primary">1</strong> for solo or <strong className="text-info">2–8</strong> for friends — <strong className="text-info">1 Group QR</strong> admits everyone, zero extra forms!
                           </span>
                         </div>
                       </div>

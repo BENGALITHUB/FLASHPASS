@@ -26,6 +26,9 @@ const formatEventDates = (eventDays = []) => {
 
 const buildPassEmailHtml = ({ pass, eventName, eventDates, venue, passUrl, siteUrl }) => {
   const daysLabel = (pass.validDays || [1, 2, 3]).map(d => `DAY ${d}`).join(' • ');
+  const badgeLabel = (pass.groupSize || 1) > 1
+    ? `${pass.badge || 'EVENT PASS'} • ADMIT ${pass.groupSize}`
+    : (pass.badge || 'EVENT PASS');
   const logoUrl = `${siteUrl}/bengal-it-hub-logo.png`;
 
   return `<!DOCTYPE html>
@@ -47,7 +50,7 @@ const buildPassEmailHtml = ({ pass, eventName, eventDates, venue, passUrl, siteU
                   <td style="font-size:18px;font-weight:800;letter-spacing:1px;color:#ffd60a;">⚡ FLASHPASS</td>
                   <td align="right">
                     <span style="display:inline-block;background-color:#ff2e88;color:#ffffff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;text-transform:uppercase;">
-                      ${escapeHtml(pass.badge || 'EVENT PASS')}
+                      ${escapeHtml(badgeLabel)}
                     </span>
                   </td>
                 </tr>

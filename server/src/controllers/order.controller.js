@@ -114,6 +114,7 @@ export const createOrder = async (req, res) => {
       name, phone, email, eventId,
       tierId = 'general',
       isGroupBooking = false,
+      passesCount: requestedPassesCount = null,
       attendees = [],
       couponCode = null,
       selectedAddOns = [],
@@ -135,8 +136,8 @@ export const createOrder = async (req, res) => {
     if (cleanEmail && !EMAIL_REGEX.test(cleanEmail)) {
       return errorResponse(res, 'Enter a valid email address', 'INVALID_EMAIL', 400);
     }
-    // Every guest's name, mobile, and email go on their own pass, so check them here as well as in the form.
-    if (isGroupBooking) {
+    // Single Group QR flow sends 1 lead attendee + passesCount (1..8); legacy sends N attendees.
+    if (isGroupBooking && Array.isArray(attendees) && attendees.length > 0) {
       const attendeeError = checkAttendees(attendees);
       if (attendeeError) return errorResponse(res, attendeeError.message, attendeeError.code, 400);
     }
@@ -202,10 +203,14 @@ export const createOrder = async (req, res) => {
       badge: 'GENERAL'
     };
 
-    // Calculate passes count
-    const passesCount = (isGroupBooking && Array.isArray(attendees) && attendees.length > 0)
-      ? attendees.length
+    // Calculate passes count (supports single-form group pass via passesCount or legacy attendees array)
+    const rawCount = requestedPassesCount !== null ? Number(requestedPassesCount) : (isGroupBooking && Array.isArray(attendees) && attendees.length > 0 ? attendees.length : 1);
+    const passesCount = Number.isInteger(rawCount) && rawCount >= 1 && rawCount <= MAX_GROUP_TICKETS
+      ? rawCount
       : 1;
+    if (requestedPassesCount !== null && (!Number.isInteger(Number(requestedPassesCount)) || Number(requestedPassesCount) < 1 || Number(requestedPassesCount) > MAX_GROUP_TICKETS)) {
+      return errorResponse(res, `You can book 1 to ${MAX_GROUP_TICKETS} passes per order`, 'INVALID_QUANTITY', 400);
+    }
 
     // Check capacity: the whole event's limit, and this ticket type's own limit if it has one
     const eventCapacity = event ? event.capacityLimit : settings.capacityLimit;
@@ -324,6 +329,7 @@ export const createOrder = async (req, res) => {
       tierId: matchedTier.tierId,
       tierName: matchedTier.name,
       isGroupBooking: Boolean(isGroupBooking && passesCount > 1),
+      passesCount,
       attendees: finalizedAttendees,
       couponCode: appliedCouponCode,
       discountPaise,

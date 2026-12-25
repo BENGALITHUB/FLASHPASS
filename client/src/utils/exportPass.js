@@ -99,7 +99,10 @@ const buildPassPDF = async (pass, qrDataUrl) => {
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(10);
   doc.setFont('helvetica', 'bold');
-  doc.text(pass.badge || '3-DAY ALL ACCESS', 52.5, 29.5, { align: 'center' });
+  const badgeLabel = (pass.groupSize || 1) > 1
+    ? `${pass.badge || 'GROUP PASS'} • ADMIT ${pass.groupSize}`
+    : (pass.badge || '3-DAY ALL ACCESS');
+  doc.text(badgeLabel, 52.5, 29.5, { align: 'center' });
 
   // QR Code on pure white background
   if (qrDataUrl) {
@@ -318,7 +321,10 @@ export const passImageBlob = async (p, index = 0, total = 1, event = null) => {
   ctx.beginPath();
   ctx.roundRect(110, 155, W - 220, 50, 12);
   ctx.fill();
-  center(p.badge || '3-DAY ALL ACCESS', 181, 'bold 26px Arial, sans-serif', '#FFFFFF');
+  const imgBadge = (p.groupSize || 1) > 1
+    ? `${p.badge || 'GROUP PASS'} • ADMIT ${p.groupSize}`
+    : (p.badge || '3-DAY ALL ACCESS');
+  center(imgBadge, 181, 'bold 26px Arial, sans-serif', '#FFFFFF');
 
   ctx.fillStyle = '#FFFFFF';
   ctx.beginPath();

@@ -291,6 +291,107 @@ export const scanPass = async (req, res) => {
       });
     }
 
+    // 5a-group. Single Group QR (1 QR admits N people, e.g. ADMIT 8)
+    const groupSize = Math.max(1, Number(pass.groupSize || 1));
+    if (mode === GATE_MODES.ENTRY && groupSize > 1) {
+      const usedToday = pass.entriesByDay?.get(String(eventDay)) || 0;
+      const remaining = Math.max(0, groupSize - usedToday);
+      if (remaining <= 0) {
+        const firstAt = pass.lastScan?.at
+          ? new Date(pass.lastScan.at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })
+          : 'earlier today';
+        const firstGate = pass.lastScan?.gateId || 'a gate';
+        await log({
+          passId: pass._id, orderId: pass.orderId, eventDay, direction: mode,
+          result: SCAN_RESULTS.ALREADY_USED_TODAY, gateId, deviceId, userId: volunteerId,
+          latencyMs: Date.now() - startTime
+        });
+        return successResponse(res, {
+          result: SCAN_RESULTS.ALREADY_USED_TODAY,
+          message: `All ${groupSize} entries on this group pass were already used today (last scan at ${firstAt} via ${firstGate}). CHECK HAND STAMP.`,
+          holderName: pass.holderName,
+          firstEntryAt: firstAt,
+          firstEntryGate: firstGate,
+          groupSize,
+          latencyMs: Date.now() - startTime
+        });
+      }
+
+      const requestedAdmit = req.body.admitCount !== undefined ? Number(req.body.admitCount) : null;
+      if (!requestedAdmit) {
+        return successResponse(res, {
+          result: 'GROUP_CHECKIN_PROMPT',
+          orderId: pass.orderId,
+          holderName: pass.holderName,
+          badge: pass.badge,
+          groupSize,
+          usedToday,
+          remaining,
+          message: `Group Pass (${groupSize} total) — ${remaining} remaining today`,
+          latencyMs: Date.now() - startTime
+        });
+      }
+
+      const admitCount = Math.min(remaining, Math.max(1, Math.floor(requestedAdmit)));
+      const scannedAt = new Date();
+      const admittedGroup = await Pass.findOneAndUpdate(
+        {
+          _id: pass._id,
+          status: PASS_STATUS.ACTIVE,
+          $or: [
+            { [`entriesByDay.${eventDay}`]: { $exists: false } },
+            { [`entriesByDay.${eventDay}`]: { $lte: groupSize - admitCount } }
+          ]
+        },
+        {
+          $addToSet: { firstEntryDays: eventDay },
+          $set: { lastScan: { at: scannedAt, gateId, deviceId, direction: GATE_MODES.ENTRY } },
+          $inc: { [`entriesByDay.${eventDay}`]: admitCount }
+        },
+        { new: true }
+      );
+
+      if (!admittedGroup) {
+        return successResponse(res, {
+          result: SCAN_RESULTS.ALREADY_USED_TODAY,
+          message: 'Group pass entries were just claimed at another gate. Refresh or check hand stamp.',
+          holderName: pass.holderName,
+          latencyMs: Date.now() - startTime
+        });
+      }
+
+      const scanDocs = Array.from({ length: admitCount }, () => ({
+        passId: pass._id,
+        orderId: pass.orderId,
+        eventId: pass.eventId || 'comics-carnival',
+        eventDay,
+        direction: GATE_MODES.ENTRY,
+        result: SCAN_RESULTS.ENTRY_OK,
+        isFirstEntryOfDay: true,
+        gateId,
+        deviceId,
+        userId: volunteerId,
+        latencyMs: Date.now() - startTime,
+        at: scannedAt
+      }));
+      await ScanLog.insertMany(scanDocs);
+      broadcastUpdatedStats(eventDay);
+
+      const newUsed = admittedGroup.entriesByDay?.get(String(eventDay)) || admitCount;
+      const remainingAfter = Math.max(0, groupSize - newUsed);
+      return successResponse(res, {
+        result: SCAN_RESULTS.ENTRY_OK,
+        isFirstEntry: true,
+        message: `ADMITTED ${admitCount} (${remainingAfter} of ${groupSize} remaining) — stamp ${admitCount} hand${admitCount > 1 ? 's' : ''}`,
+        holderName: pass.holderName,
+        badge: pass.badge,
+        groupSize,
+        admitCount,
+        remainingAfter,
+        latencyMs: Date.now() - startTime
+      });
+    }
+
     // 5e. Hand-stamp mode: one scan per pass per day, nobody is scanned out.
     // Whoever comes back shows the stamp and walks in without a scan, so a
     // second scan of the same pass today means someone is reusing it.

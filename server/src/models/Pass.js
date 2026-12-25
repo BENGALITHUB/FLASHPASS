@@ -66,6 +66,10 @@ const passSchema = new mongoose.Schema({
     type: Number,
     default: 0
   },
+  groupSize: {
+    type: Number,
+    default: 1
+  },
   // Helpdesk Reissue Tracking
   reissuedFromPassId: {
     type: mongoose.Schema.Types.ObjectId,

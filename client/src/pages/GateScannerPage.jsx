@@ -30,6 +30,7 @@ export default function GateScannerPage() {
   const [mode, setMode] = useState('ENTRY'); // 'ENTRY', 'EXIT', or 'MERCH'
   const [isSetup, setIsSetup] = useState(false);
   const [scanResult, setScanResult] = useState(null);
+  const [groupPrompt, setGroupPrompt] = useState(null);
   const [manualModal, setManualModal] = useState(false);
   const [manualOrderId, setManualOrderId] = useState('');
   const [manualAddonId, setManualAddonId] = useState('');
@@ -289,6 +290,11 @@ export default function GateScannerPage() {
   };
 
   const handleScanFeedback = (res) => {
+    if (res.result === 'GROUP_CHECKIN_PROMPT') {
+      playWarningTone();
+      setGroupPrompt(res);
+      return;
+    }
     setScanResult(res);
 
     if (res.result === 'ENTRY_OK') {
@@ -611,6 +617,68 @@ export default function GateScannerPage() {
               </div>
             </form>
           </div>
+          </div>
+        </div>
+      )}
+
+      {/* Group Check-In Picker (Single Group QR: ADMIT N) */}
+      {groupPrompt && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150" role="dialog" aria-modal="true" aria-label="Group pass check-in">
+          <div className="w-full max-w-sm rounded-3xl border-4 border-black bg-[#141424] p-5 text-center shadow-[6px_6px_0_#000]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/20 border border-primary/50 px-3 py-1 font-mono text-[11px] font-bold uppercase text-primary mb-2">
+              <Users className="w-3.5 h-3.5" /> Group Pass • Admit {groupPrompt.groupSize}
+            </span>
+            <h2 className="font-comic text-3xl text-white uppercase tracking-wide">{groupPrompt.holderName}</h2>
+            <p className="font-mono text-xs text-info font-bold mt-1 mb-4">
+              {groupPrompt.remaining} of {groupPrompt.groupSize} remaining today
+            </p>
+
+            <button
+              type="button"
+              onClick={() => {
+                const target = groupPrompt;
+                setGroupPrompt(null);
+                processGateScan({ orderId: target.orderId, admitCount: target.remaining });
+              }}
+              className="w-full py-3.5 px-4 rounded-2xl border-2 border-black bg-success hover:brightness-110 text-white font-comic text-2xl uppercase tracking-wider shadow-[4px_4px_0_#000] active:translate-y-0.5 mb-4"
+            >
+              ✓ ADMIT ALL ({groupPrompt.remaining})
+            </button>
+
+            {groupPrompt.remaining > 1 && (
+              <div className="mb-4">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-text-muted mb-2">
+                  Or select how many are entering now:
+                </p>
+                <div className="grid grid-cols-4 gap-2">
+                  {Array.from({ length: groupPrompt.remaining }, (_, idx) => idx + 1).map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => {
+                        const target = groupPrompt;
+                        setGroupPrompt(null);
+                        processGateScan({ orderId: target.orderId, admitCount: n });
+                      }}
+                      className="py-2.5 rounded-xl border-2 border-black bg-white/10 hover:bg-primary hover:text-black text-white font-comic text-xl transition-colors"
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setGroupPrompt(null);
+                resumeScanner();
+              }}
+              className="w-full py-2 rounded-xl border border-white/15 text-xs font-mono uppercase text-text-muted hover:text-white"
+            >
+              Cancel
+            </button>
           </div>
         </div>
       )}

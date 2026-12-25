@@ -51,6 +51,10 @@ const orderSchema = new mongoose.Schema({
     type: Boolean,
     default: false
   },
+  passesCount: {
+    type: Number,
+    default: 1
+  },
   attendees: [
     {
       name: { type: String, required: true },

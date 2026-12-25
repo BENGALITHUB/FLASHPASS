@@ -62,8 +62,27 @@ export const completeOrderAndIssuePass = async ({ orderId, paymentId = null, cas
 
     const passesToCreate = [];
 
-    // Group Booking vs Single Pass
-    if (order.isGroupBooking && Array.isArray(order.attendees) && order.attendees.length > 0) {
+    // Single Group QR (1 QR admits N people) vs legacy multi-QR vs Solo pass
+    const orderPassesCount = Math.max(1, Number(order.passesCount || order.attendees?.length || 1));
+    if (order.isGroupBooking && orderPassesCount > 1 && (!order.attendees || order.attendees.length <= 1)) {
+      const lead = order.attendees?.[0] || {};
+      passesToCreate.push({
+        orderId: order.orderId,
+        eventId: order.eventId || 'comics-carnival',
+        holderName: lead.name || order.holderName,
+        phone: lead.phone || order.phone,
+        email: lead.email || order.email || '',
+        badge: tier.badge || validity.badge,
+        tierId: tier.tierId,
+        tierName: tier.name,
+        allowedZones: tier.allowedZones || ['MAIN_HALL', 'EXHIBIT_ZONE'],
+        validDays: validity.validDays,
+        addOns: order.addOns || [],
+        isGroupPass: true,
+        groupIndex: 1,
+        groupSize: orderPassesCount
+      });
+    } else if (order.isGroupBooking && Array.isArray(order.attendees) && order.attendees.length > 1) {
       order.attendees.forEach((att, idx) => {
         const passOrderId = idx === 0 ? order.orderId : `${order.orderId}-P${idx + 1}`;
         passesToCreate.push({
@@ -79,7 +98,8 @@ export const completeOrderAndIssuePass = async ({ orderId, paymentId = null, cas
           validDays: validity.validDays,
           addOns: order.addOns || [],
           isGroupPass: true,
-          groupIndex: idx + 1
+          groupIndex: idx + 1,
+          groupSize: 1
         });
       });
     } else {
@@ -96,7 +116,8 @@ export const completeOrderAndIssuePass = async ({ orderId, paymentId = null, cas
         validDays: validity.validDays,
         addOns: order.addOns || [],
         isGroupPass: false,
-        groupIndex: 1
+        groupIndex: 1,
+        groupSize: 1
       });
     }
 
