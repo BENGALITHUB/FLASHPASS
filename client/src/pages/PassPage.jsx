@@ -466,6 +466,21 @@ export default function PassPage() {
               <p className="mt-3 flex items-center justify-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-text-muted">
                 <Maximize2 className="w-3 h-3" /> Tap QR for scanner view
               </p>
+              {(currentPass.groupSize || 1) > 1 && (() => {
+                const usedMap = currentPass.entriesByDay || {};
+                const maxUsed = Math.max(0, ...Object.values(usedMap).map(Number).filter(Number.isFinite));
+                const remaining = Math.max(0, currentPass.groupSize - maxUsed);
+                return (
+                  <div className="mt-3 rounded-xl border border-info/30 bg-info/10 px-3 py-2 text-center">
+                    <div className="font-mono text-[11px] font-bold text-info uppercase tracking-wider">
+                      Group Pass • {remaining} of {currentPass.groupSize} Remaining
+                    </div>
+                    <p className="font-mono text-[10px] text-text-muted mt-0.5">
+                      Keep this QR private until all {currentPass.groupSize} members enter.
+                    </p>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Tear line */}

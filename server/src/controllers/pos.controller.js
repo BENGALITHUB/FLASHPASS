@@ -169,7 +169,7 @@ export const confirmTokenPayment = async (req, res) => {
 
 export const walkinSale = async (req, res) => {
   try {
-    const { name, phone, email, quantity = 1, guestNames = [], attendees = null, tierId = 'general', addOns: extras = [], cashTenderedPaise, expectedAmountPaise, requestId } = req.body;
+    const { name, phone, email, quantity = 1, guestNames = [], attendees = null, singleGroupQr = false, tierId = 'general', addOns: extras = [], cashTenderedPaise, expectedAmountPaise, requestId } = req.body;
     const guestName = typeof name === 'string' && name.trim() ? name.trim() : 'Walk-in Guest';
     const guestPhone = typeof phone === 'string' ? phone.trim() : '';
     const guestEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
@@ -209,7 +209,10 @@ export const walkinSale = async (req, res) => {
         amountPaise: pricing.amountPaise * quantity + addOns.totalPaise,
         organizerSharePaise: pricing.organizerSharePaise * quantity + addOns.totalPaise, platformFeePaise: pricing.platformFeePaise * quantity,
         isGroupBooking: quantity > 1,
-        attendees: resolveGroupAttendees(quantity, attendees, guestNames, guestName, holderPhone, guestEmail, pricing.tierId),
+        passesCount: quantity,
+        attendees: singleGroupQr && !(Array.isArray(attendees) && attendees.length > 1) && !(Array.isArray(guestNames) && guestNames.length > 0)
+          ? [{ name: guestName, phone: holderPhone, email: guestEmail, tierId: pricing.tierId, badge: pricing.badge }]
+          : resolveGroupAttendees(quantity, attendees, guestNames, guestName, holderPhone, guestEmail, pricing.tierId),
         status: ORDER_STATUS.CREATED, cashierId: req.user._id, gateway: { provider: 'CASH', method: 'CASH' }
       }], { session });
       const { order, pass, passes } = await completeOrderAndIssuePass({ orderId, cashierId: req.user._id, session });
@@ -249,11 +252,12 @@ export const undoLastConfirmation = async (req, res) => {
         grossPaise: -order.amountPaise, organizerPaise: -order.organizerSharePaise,
         platformPaise: -order.platformFeePaise, byUserId: req.user._id, at: new Date()
       }], { session });
-      await Event.updateOne({ eventId: order.eventId, ticketTiers: { $elemMatch: { tierId: order.tierId, soldCount: { $gt: 0 } } } }, { $inc: { 'ticketTiers.$.soldCount': -passes.length } }, { session });
+      const soldDelta = order.passesCount || passes.length;
+      await Event.updateOne({ eventId: order.eventId, ticketTiers: { $elemMatch: { tierId: order.tierId, soldCount: { $gt: 0 } } } }, { $inc: { 'ticketTiers.$.soldCount': -soldDelta } }, { session });
       for (const item of order.addOns || []) {
         await Event.updateOne({ eventId: order.eventId, addOns: { $elemMatch: { addOnId: item.addOnId, soldCount: { $gte: item.quantity || 1 } } } }, { $inc: { 'addOns.$.soldCount': -(item.quantity || 1) } }, { session });
       }
-      return { message: 'Sale reversed. Return the ticket amount to the guest.', refundPaise: order.amountPaise, quantity: passes.length };
+      return { message: 'Sale reversed. Return the ticket amount to the guest.', refundPaise: order.amountPaise, quantity: soldDelta };
     });
     return successResponse(res, result);
   } catch (error) { return fail(res, error, 'UNDO_FAILED'); }

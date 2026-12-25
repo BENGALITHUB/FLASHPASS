@@ -25,8 +25,16 @@ const MODE_OPTIONS = [
 
 export default function GateScannerPage() {
   const navigate = useNavigate();
-  const [gateId, setGateId] = useState('Gate 1');
-  const [zoneId, setZoneId] = useState('MAIN_HALL');
+  const [gateId, setGateId] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('cc_gate_prefs') || '{}').gateId || 'Gate 1'; } catch { return 'Gate 1'; }
+  });
+  const [zoneId, setZoneId] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('cc_gate_prefs') || '{}').zoneId || 'MAIN_HALL'; } catch { return 'MAIN_HALL'; }
+  });
+
+  useEffect(() => {
+    try { localStorage.setItem('cc_gate_prefs', JSON.stringify({ gateId, zoneId })); } catch {}
+  }, [gateId, zoneId]);
   const [mode, setMode] = useState('ENTRY'); // 'ENTRY', 'EXIT', or 'MERCH'
   const [isSetup, setIsSetup] = useState(false);
   const [scanResult, setScanResult] = useState(null);
@@ -90,6 +98,16 @@ export default function GateScannerPage() {
   const isProcessingRef = useRef(false);
   const [cameraError, setCameraError] = useState('');
   const [cameraActive, setCameraActive] = useState(false);
+  const [autoSlept, setAutoSlept] = useState(false);
+  const idleSleepTimerRef = useRef(null);
+
+  const resetIdleSleepTimer = () => {
+    if (idleSleepTimerRef.current) clearTimeout(idleSleepTimerRef.current);
+    idleSleepTimerRef.current = setTimeout(() => {
+      setAutoSlept(true);
+      stopCameraStream();
+    }, 60000);
+  };
 
   const pauseScanner = () => {
     try {
@@ -145,6 +163,7 @@ export default function GateScannerPage() {
   }, [navigate]);
 
   const stopCameraStream = async () => {
+    if (idleSleepTimerRef.current) clearTimeout(idleSleepTimerRef.current);
     isProcessingRef.current = false;
     setTorchOn(false);
     setCameraActive(false);
@@ -161,6 +180,7 @@ export default function GateScannerPage() {
 
   const initCameraStream = async () => {
     setCameraError('');
+    setAutoSlept(false);
     try {
       await stopCameraStream();
 
@@ -171,6 +191,7 @@ export default function GateScannerPage() {
       try {
         await scanner.start({ facingMode: 'environment' }, scanCfg, onScanSuccess, () => {});
         setCameraActive(true);
+        resetIdleSleepTimer();
       } catch (primaryErr) {
         // Fallback: enumerate cameras (fixes Brave/Android OverconstrainedError)
         const cameras = await Html5Qrcode.getCameras();
@@ -178,6 +199,7 @@ export default function GateScannerPage() {
         const backCam = cameras.find(c => /back|rear|environment/i.test(c.label)) || cameras[cameras.length - 1];
         await scanner.start(backCam.id, scanCfg, onScanSuccess, () => {});
         setCameraActive(true);
+        resetIdleSleepTimer();
       }
     } catch (err) {
       setCameraActive(false);
@@ -223,6 +245,7 @@ export default function GateScannerPage() {
     isProcessingRef.current = true;
     lastScannedRef.current = { code: decodedText, time: now };
     pauseScanner();
+    resetIdleSleepTimer();
 
     if (mode === 'MERCH') {
       await processMerchScan(decodedText);
@@ -545,7 +568,9 @@ export default function GateScannerPage() {
                   <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-5 text-center bg-[#0d0d1a]">
                     <CameraOff className="w-10 h-10 text-text-muted mb-2" />
                     <p className="font-mono text-xs font-bold text-text-muted leading-relaxed mb-3">
-                      Scanner is off to save battery &amp; prevent lag.
+                      {autoSlept
+                        ? 'Camera auto-paused after 60s idle to prevent lag & overheating.'
+                        : 'Scanner is off to save battery & prevent lag.'}
                     </p>
                     <button
                       type="button"

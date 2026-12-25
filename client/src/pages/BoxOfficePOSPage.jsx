@@ -157,24 +157,11 @@ export default function BoxOfficePOSPage() {
   const groupFields = (buyerName) => <>
     <label htmlFor="pos-quantity">Number of tickets <span>up to {maxTickets}</span></label>
     <div className="pos-quantity"><button type="button" aria-label="One less ticket" disabled={Boolean(busy) || quantity <= 1} onClick={() => setQuantity(quantity - 1)}><Minus size={18} /></button><output id="pos-quantity" aria-live="polite"><Users size={17} /> {ticketsLabel(quantity)}</output><button type="button" aria-label="One more ticket" disabled={Boolean(busy) || quantity >= maxTickets} onClick={() => setQuantity(quantity + 1)}><Plus size={18} /></button></div>
-    {quantity > 1 && <>
-      <span className="pos-field-label pos-extras-label" id="pos-guest-names-label">
-        Additional guest{quantity > 2 ? 's' : ''} ({quantity === 2 ? 'Ticket #2' : `Tickets #2–#${quantity}`}) <span>required</span>
-      </span>
-      <div className="pos-guest-names" role="group" aria-labelledby="pos-guest-names-label">{Array.from({ length: quantity - 1 }, (_, idx) => {
-        const i = idx + 1;
-        const g = groupGuests[i] || {};
-        return (
-          <div className="pos-guest-name-row" key={i} style={{ display: 'grid', gridTemplateColumns: '28px minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1.4fr)', gap: '8px', alignItems: 'center' }}>
-            <span aria-hidden="true">#{i + 1}</span>
-            <input form="pos-payment-form" required aria-label={`Name on ticket ${i + 1}`} placeholder={`Guest #${i + 1} Name *`} autoComplete="off" maxLength={60} value={g.name || ''} disabled={Boolean(busy)} onChange={e => updateGroupGuest(i, 'name', e.target.value)} />
-            <input form="pos-payment-form" required type="tel" inputMode="numeric" aria-label={`Mobile on ticket ${i + 1}`} placeholder="10-digit Mobile *" autoComplete="off" maxLength={10} value={g.phone || ''} disabled={Boolean(busy)} onChange={e => updateGroupGuest(i, 'phone', e.target.value.replace(/\D/g, ''))} />
-            <input form="pos-payment-form" type="email" aria-label={`Email on ticket ${i + 1}`} placeholder="Email (optional)" autoComplete="off" value={g.email || ''} disabled={Boolean(busy)} onChange={e => updateGroupGuest(i, 'email', e.target.value)} />
-          </div>
-        );
-      })}</div>
-      <p className="pos-guest-names-help">Ticket #1 is for {buyerName} (above). Each additional guest gets their own QR pass.</p>
-    </>}
+    {quantity > 1 && (
+      <p className="pos-guest-names-help">
+        <strong>1 Group QR (ADMIT {quantity})</strong> will be issued for {buyerName} — no need to enter {quantity} separate guests!
+      </p>
+    )}
   </>;
   const amount = Number.isSafeInteger(pricing?.amountPaise) ? pricing.amountPaise * saleQuantity + extrasPaise : undefined;
   const cashPaise = toPaise(cash);
@@ -184,14 +171,7 @@ export default function BoxOfficePOSPage() {
   const nameValid = guest.name.trim().length >= 2;
   const phoneValid = /^[6-9]\d{9}$/.test(guest.phone);
   const emailValid = !String(guest.email || '').trim() || isValidEmail(guest.email);
-  const groupValid = quantity <= 1 || Array.from({ length: quantity - 1 }, (_, idx) => {
-    const i = idx + 1;
-    const g = groupGuests[i] || {};
-    const n = (g.name || '').trim();
-    const p = (g.phone || '').replace(/\D/g, '');
-    const em = (g.email || '').trim();
-    return n.length >= 2 && /^[6-9]\d{9}$/.test(p) && (!em || isValidEmail(em));
-  }).every(Boolean);
+  const groupValid = true;
   const sufficientCash = cashPaise !== null && Number.isSafeInteger(amount) && cashPaise >= amount;
   const canConfirm = ready && sufficientCash && groupValid && (mode !== 'walkin' || (nameValid && phoneValid && emailValid)) && !busy;
   const undoUntil = lastSale ? (lastSale.undoUntil ? new Date(lastSale.undoUntil).getTime() : new Date(lastSale.paidAt).getTime() + 30000) : 0;
@@ -333,8 +313,7 @@ export default function BoxOfficePOSPage() {
       if (mode === 'walkin') {
         if (!requestId.current) requestId.current = crypto.randomUUID();
         result = await api.posWalkin({
-          name: guest.name.trim(), phone: guest.phone, email: guest.email.trim(), quantity, tierId: tier.tierId, attendees: sentAttendees(guest.name.trim(), guest.phone, guest.email.trim()),
-          guestNames: sentGuestNames(),
+          name: guest.name.trim(), phone: guest.phone, email: guest.email.trim(), quantity, singleGroupQr: quantity > 1, tierId: tier.tierId,
           addOns: extraLines.map(({ addOnId, variant, quantity: count }) => ({ addOnId, variant, quantity: count })),
           cashTenderedPaise: cashPaise, expectedAmountPaise: amount, requestId: requestId.current
         });
