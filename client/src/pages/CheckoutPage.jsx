@@ -611,76 +611,66 @@ export default function CheckoutPage() {
 
                     {/* Sticker */}
                     <span className="absolute top-0 right-4 sm:right-5 -translate-y-px inline-flex items-center gap-1 rounded-b-lg border-2 border-t-0 border-black bg-primary px-2.5 py-0.5 font-comic text-xs tracking-wider text-black">
-                      <Sparkles className="w-3 h-3" /> SQUAD DEAL
+                      <Sparkles className="w-3 h-3" /> {isGroupBooking ? `${groupSize} PASSES • SQUAD` : '1 PASS • SOLO'}
                     </span>
 
-                    {/* The whole row switches group booking on and off */}
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={isGroupBooking}
-                      aria-label="Group booking: book passes for friends in one order"
-                      onClick={() => setIsGroupBooking(!isGroupBooking)}
-                      className="relative w-full flex items-center gap-3 sm:gap-4 text-left cursor-pointer"
-                    >
-                      {/* Avatar stack */}
-                      <span className="relative shrink-0 w-14 h-12 sm:w-16 sm:h-14" aria-hidden="true">
-                        {[['#FF2E88', 'left-0 top-1'], ['#FFD60A', 'left-4 sm:left-5 top-0'], ['#22D3EE', 'left-8 sm:left-9 top-2']].map(([color, pos], i) => (
-                          <span key={i} className={`absolute ${pos} grid place-items-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 border-black shadow-[2px_2px_0_#000]`} style={{ background: color }}>
-                            <User className="w-4 h-4 text-black" />
+                    <div className="relative flex flex-col gap-4 pt-2 sm:pt-1">
+                      <div className="flex items-center gap-3 sm:gap-4">
+                        {/* Avatar stack */}
+                        <span className="relative shrink-0 w-14 h-12 sm:w-16 sm:h-14" aria-hidden="true">
+                          {[['#FF2E88', 'left-0 top-1'], ['#FFD60A', 'left-4 sm:left-5 top-0'], ['#22D3EE', 'left-8 sm:left-9 top-2']].map(([color, pos], i) => (
+                            <span key={i} className={`absolute ${pos} grid place-items-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 border-black shadow-[2px_2px_0_#000]`} style={{ background: color }}>
+                              <User className="w-4 h-4 text-black" />
+                            </span>
+                          ))}
+                        </span>
+
+                        <div className="min-w-0 flex-1 pr-2">
+                          <span className="block font-comic text-2xl sm:text-3xl leading-none tracking-wide bg-gradient-to-r from-accent via-primary to-info bg-clip-text text-transparent drop-shadow-[2px_2px_0_#000]">
+                            How many passes?
                           </span>
-                        ))}
-                      </span>
+                          <span className="mt-1.5 block text-xs sm:text-[13px] text-white/80 leading-snug">
+                            Tap <strong className="text-primary">1</strong> for solo or <strong className="text-info">2–8</strong> for friends — everyone gets their <strong className="text-info">own QR pass</strong>.
+                          </span>
+                        </div>
+                      </div>
 
-                      <span className="min-w-0 flex-1 pt-2 sm:pt-1">
-                        <span className="block font-comic text-2xl sm:text-3xl leading-none tracking-wide bg-gradient-to-r from-accent via-primary to-info bg-clip-text text-transparent drop-shadow-[2px_2px_0_#000]">
-                          Coming with friends?
-                        </span>
-                        <span className="mt-1.5 block text-xs sm:text-[13px] text-white/80 leading-snug">
-                          Book <strong className="text-primary">up to 8 passes</strong> in one order. Everyone gets their <strong className="text-info">own QR pass</strong>.
-                        </span>
-                      </span>
-
-                      {/* Toggle */}
-                      <span
-                        className={`relative shrink-0 w-[4.25rem] h-9 rounded-full border-2 border-black shadow-[3px_3px_0_#000] transition-colors ${isGroupBooking ? 'bg-accent' : 'bg-white/10'}`}
-                        aria-hidden="true"
-                      >
-                        <span className={`absolute inset-y-0 grid place-items-center font-mono text-[9px] font-bold ${isGroupBooking ? 'left-2 text-white' : 'right-2 text-white/60'}`}>{isGroupBooking ? 'ON' : 'OFF'}</span>
-                        <span className={`absolute top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-white border-2 border-black transition-all ${isGroupBooking ? 'left-[calc(100%-1.95rem)]' : 'left-0.5'}`} />
-                      </span>
-                    </button>
-
-                    {!isGroupBooking && (
-                      <p className="relative mt-3 pl-[4.25rem] sm:pl-20 font-mono text-[10px] font-bold uppercase tracking-wider text-primary">
-                        Tap to add your squad →
-                      </p>
-                    )}
-
-                {isGroupBooking && (
-                  <div className="relative mt-4 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <span className="text-xs font-mono text-text-muted font-bold uppercase block">How many tickets?</span>
-                      <span className="text-[10px] font-mono text-primary font-bold">Every person gets their own distinct QR code for gate entry</span>
+                      {/* Open, always-visible 1–8 pass selector */}
+                      <div className="pt-3 border-t border-white/15">
+                        <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                          {[1, 2, 3, 4, 5, 6, 7, 8].map((num) => {
+                            const selectedCount = isGroupBooking ? groupSize : 1;
+                            const isSelected = selectedCount === num;
+                            return (
+                              <button
+                                key={num}
+                                type="button"
+                                aria-pressed={isSelected}
+                                aria-label={`Book ${num} ${num === 1 ? 'pass' : 'passes'}`}
+                                onClick={() => {
+                                  if (num === 1) {
+                                    setIsGroupBooking(false);
+                                  } else {
+                                    setGroupSize(num);
+                                    setIsGroupBooking(true);
+                                  }
+                                }}
+                                className={`h-12 sm:h-12 rounded-xl font-comic text-xl border-2 border-black flex flex-col items-center justify-center leading-none transition-all cursor-pointer ${
+                                  isSelected
+                                    ? 'bg-primary text-black shadow-[3px_3px_0_#000] -translate-y-0.5'
+                                    : 'bg-white/5 text-text hover:bg-white/15'
+                                }`}
+                              >
+                                <span>{num}</span>
+                                <span className={`font-mono text-[8px] font-bold uppercase tracking-wider mt-0.5 ${isSelected ? 'text-black/75' : 'text-text-muted'}`}>
+                                  {num === 1 ? 'Solo' : 'Passes'}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
                     </div>
-                    <div className="w-full sm:w-auto grid grid-cols-7 sm:flex gap-1.5 sm:gap-2">
-                      {[2, 3, 4, 5, 6, 7, 8].map(num => (
-                        <button
-                          key={num}
-                          type="button"
-                          onClick={() => setGroupSize(num)}
-                          className={`w-full aspect-square sm:w-11 sm:h-11 sm:aspect-auto rounded-xl font-comic text-lg sm:text-xl border-2 border-black flex items-center justify-center transition-all cursor-pointer ${
-                            groupSize === num
-                              ? 'bg-primary text-black shadow-[3px_3px_0_#000] -translate-y-0.5'
-                              : 'bg-white/5 text-text hover:bg-white/10'
-                          }`}
-                        >
-                          {num}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
                   </div>
                 </div>
               </section>
