@@ -9,7 +9,7 @@ import './GateScannerPage.css';
 import {
   Keyboard, Flashlight, LogOut, CheckCircle2, XCircle, AlertTriangle,
   Users, ShieldAlert, ShoppingBag, MapPin, Zap, ArrowLeft, ArrowRight,
-  LogIn, Camera, Check, ScanLine
+  LogIn, Camera, CameraOff, Check, ScanLine
 } from 'lucide-react';
 
 const GATE_OPTIONS = [
@@ -89,6 +89,7 @@ export default function GateScannerPage() {
   const lastScannedRef = useRef({ code: '', time: 0 });
   const isProcessingRef = useRef(false);
   const [cameraError, setCameraError] = useState('');
+  const [cameraActive, setCameraActive] = useState(false);
 
   const pauseScanner = () => {
     try {
@@ -143,17 +144,25 @@ export default function GateScannerPage() {
     };
   }, [navigate]);
 
+  const stopCameraStream = async () => {
+    isProcessingRef.current = false;
+    setTorchOn(false);
+    setCameraActive(false);
+    setCameraError('');
+    if (html5QrCodeRef.current) {
+      try {
+        if (html5QrCodeRef.current.isScanning || html5QrCodeRef.current.getState?.() === 3) {
+          await html5QrCodeRef.current.stop();
+        }
+      } catch {}
+      try { html5QrCodeRef.current.clear(); } catch {}
+    }
+  };
+
   const initCameraStream = async () => {
     setCameraError('');
     try {
-      if (html5QrCodeRef.current) {
-        try {
-          if (html5QrCodeRef.current.isScanning) {
-            await html5QrCodeRef.current.stop();
-          }
-        } catch {}
-        try { html5QrCodeRef.current.clear(); } catch {}
-      }
+      await stopCameraStream();
 
       const scanner = new Html5Qrcode('qr-reader-container', { verbose: false });
       html5QrCodeRef.current = scanner;
@@ -161,14 +170,17 @@ export default function GateScannerPage() {
 
       try {
         await scanner.start({ facingMode: 'environment' }, scanCfg, onScanSuccess, () => {});
+        setCameraActive(true);
       } catch (primaryErr) {
         // Fallback: enumerate cameras (fixes Brave/Android OverconstrainedError)
         const cameras = await Html5Qrcode.getCameras();
         if (!cameras?.length) throw primaryErr;
         const backCam = cameras.find(c => /back|rear|environment/i.test(c.label)) || cameras[cameras.length - 1];
         await scanner.start(backCam.id, scanCfg, onScanSuccess, () => {});
+        setCameraActive(true);
       }
     } catch (err) {
+      setCameraActive(false);
       console.error('Camera start error', err);
       const msg = String(err?.message || err || '');
       if (/Permission|NotAllowed|denied/i.test(msg)) {
@@ -186,9 +198,9 @@ export default function GateScannerPage() {
     setTimeout(initCameraStream, 150);
   };
 
-  // Recover black/dead camera stream when volunteer returns to the tab or unlocks phone
+  // Recover black/dead camera stream when volunteer returns to the tab or unlocks phone (only if camera was ON)
   useEffect(() => {
-    if (!isSetup) return;
+    if (!isSetup || !cameraActive) return;
     const onVisible = () => {
       if (document.visibilityState !== 'visible') return;
       const video = document.querySelector('#qr-reader-container video');
@@ -200,7 +212,7 @@ export default function GateScannerPage() {
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
-  }, [isSetup]);
+  }, [isSetup, cameraActive]);
 
   const onScanSuccess = async (decodedText) => {
     if (isProcessingRef.current) return;
@@ -526,8 +538,23 @@ export default function GateScannerPage() {
               <div className="relative w-full h-full rounded-3xl overflow-hidden bg-black">
                 <div id="qr-reader-container" className="w-full h-full"></div>
                 {/* Overlay only — the camera feed underneath is untouched */}
-                {!cameraError && (
+                {cameraActive && !cameraError && (
                   <div className="gs-cam-line pointer-events-none absolute inset-x-6" aria-hidden="true" />
+                )}
+                {!cameraActive && !cameraError && (
+                  <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-5 text-center bg-[#0d0d1a]">
+                    <CameraOff className="w-10 h-10 text-text-muted mb-2" />
+                    <p className="font-mono text-xs font-bold text-text-muted leading-relaxed mb-3">
+                      Scanner is off to save battery &amp; prevent lag.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={initCameraStream}
+                      className="px-5 py-2.5 rounded-xl bg-primary text-black font-comic text-lg uppercase tracking-wider shadow-[3px_3px_0_#000] inline-flex items-center gap-2"
+                    >
+                      <Camera className="w-4 h-4" /> Open Scanner
+                    </button>
+                  </div>
                 )}
                 {cameraError && (
                   <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-5 text-center bg-black/90">
@@ -563,23 +590,35 @@ export default function GateScannerPage() {
           </div>
 
           {/* Bottom Action Controls */}
-          <div className="gs-dock p-4 flex gap-3 max-w-md mx-auto w-full">
+          <div className="gs-dock p-4 flex gap-2.5 max-w-md mx-auto w-full">
+            <button
+              type="button"
+              onClick={() => (cameraActive ? stopCameraStream() : initCameraStream())}
+              className={`min-h-12 px-4 rounded-2xl border-2 border-black inline-flex items-center justify-center gap-2 font-comic text-base tracking-wide shadow-[3px_3px_0_#000] transition-colors ${
+                cameraActive ? 'bg-danger text-white' : 'bg-primary text-black'
+              }`}
+            >
+              {cameraActive ? <CameraOff className="w-4 h-4" /> : <Camera className="w-4 h-4" />}
+              <span>{cameraActive ? 'CLOSE CAM' : 'OPEN CAM'}</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setManualModal(true)}
-              className="gs-metal-btn flex-1 min-h-12 rounded-2xl inline-flex items-center justify-center gap-2 font-comic text-lg tracking-wide"
+              className="gs-metal-btn flex-1 min-h-12 rounded-2xl inline-flex items-center justify-center gap-2 font-comic text-base tracking-wide"
             >
               <Keyboard className="w-4 h-4 text-primary" />
-              <span>{mode === 'MERCH' ? 'MANUAL VOUCHER' : 'ENTER ORDER ID'}</span>
+              <span>{mode === 'MERCH' ? 'MANUAL' : 'ORDER ID'}</span>
             </button>
 
             <button
               type="button"
               onClick={toggleTorch}
+              disabled={!cameraActive}
               aria-pressed={torchOn}
               aria-label="Flashlight"
               title="Flashlight"
-              className={`gs-metal-btn min-h-12 px-4 rounded-2xl inline-flex items-center justify-center ${torchOn ? 'gs-torch-on' : ''}`}
+              className={`gs-metal-btn min-h-12 px-4 rounded-2xl inline-flex items-center justify-center disabled:opacity-40 ${torchOn ? 'gs-torch-on' : ''}`}
             >
               <Flashlight className={`w-5 h-5 ${torchOn ? 'text-primary' : 'text-text-muted'}`} />
             </button>
