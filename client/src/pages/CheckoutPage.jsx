@@ -99,6 +99,13 @@ export default function CheckoutPage() {
       .catch(() => {});
   }, []);
 
+  // Reset "PREPARING CHECKOUT..." if user presses Back from PayU (bfcache restore)
+  useEffect(() => {
+    const onPageShow = () => setSubmitting(false);
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
+
   // Adjust attendees array when group size or group booking toggle changes
   useEffect(() => {
     if (!isGroupBooking) {
@@ -358,6 +365,8 @@ export default function CheckoutPage() {
         });
         document.body.appendChild(form);
         form.submit();
+        form.remove();
+        setTimeout(() => setSubmitting(false), 5000);
         return;
       }
 
