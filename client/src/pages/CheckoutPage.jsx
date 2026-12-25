@@ -342,6 +342,25 @@ export default function CheckoutPage() {
         return;
       }
 
+      // Direct 1-click PayU launch (skip redundant second Pay button on /order/:orderId)
+      const payuData = order.payu || (order.gateway?.provider === 'PAYU' ? order.gateway : null);
+      if (payuData?.actionUrl && payuData?.params) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = payuData.actionUrl;
+        form.style.display = 'none';
+        Object.entries(payuData.params).forEach(([key, val]) => {
+          const input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = key;
+          input.value = val !== null && val !== undefined ? String(val) : '';
+          form.appendChild(input);
+        });
+        document.body.appendChild(form);
+        form.submit();
+        return;
+      }
+
       navigate(`/order/${order.orderId}`);
     } catch (err) {
       alert(err.message || 'Failed to create order');
