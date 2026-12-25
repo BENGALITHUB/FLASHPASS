@@ -18,8 +18,8 @@ export const SESSION_COOKIE = 'fp_session';
 
 const HOUR = 60 * 60 * 1000;
 const LIFETIMES = {
-  [ROLES.SUPER_ADMIN]: { absolute: 24 * HOUR, idle: 6 * HOUR },
-  [ROLES.EVENT_ADMIN]: { absolute: 24 * HOUR, idle: 6 * HOUR },
+  [ROLES.SUPER_ADMIN]: { absolute: 12 * HOUR, idle: 4 * HOUR },
+  [ROLES.EVENT_ADMIN]: { absolute: 12 * HOUR, idle: 4 * HOUR },
   [ROLES.CASHIER]: { absolute: 24 * HOUR, idle: 12 * HOUR },
   [ROLES.GATE]: { absolute: 24 * HOUR, idle: 12 * HOUR }
 };

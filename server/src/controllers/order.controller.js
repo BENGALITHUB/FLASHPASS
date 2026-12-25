@@ -137,7 +137,7 @@ export const createOrder = async (req, res) => {
       return errorResponse(res, 'Enter a valid email address', 'INVALID_EMAIL', 400);
     }
     // Single Group QR flow sends 1 lead attendee + passesCount (1..8); legacy sends N attendees.
-    if (isGroupBooking && Array.isArray(attendees) && attendees.length > 0) {
+    if (isGroupBooking && (requestedPassesCount === null || (Array.isArray(attendees) && attendees.length > 0))) {
       const attendeeError = checkAttendees(attendees);
       if (attendeeError) return errorResponse(res, attendeeError.message, attendeeError.code, 400);
     }

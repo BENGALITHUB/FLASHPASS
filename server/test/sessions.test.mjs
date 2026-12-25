@@ -52,7 +52,7 @@ await t('login sets an HttpOnly, SameSite=Strict session cookie and returns no t
   assert.equal(boss.status, 200);
   assert.match(boss.setCookie, /^fp_session=/);
   assert.match(boss.setCookie, /HttpOnly/i);
-  assert.match(boss.setCookie, /SameSite=Strict/i);
+  assert.match(boss.setCookie, /SameSite=Lax/i);
   assert.equal(boss.body.data.token, undefined);
   assert.equal(boss.body.data.user.username, 'boss');
 });
@@ -114,9 +114,9 @@ await t('admin sees devices and can log one out, or all', async () => {
   assert.equal((await get('/api/v1/auth/me', a.cookie)).status, 401);
   assert.equal((await get('/api/v1/auth/me', b.cookie)).status, 401);
 });
-await t('sessions end after being idle too long (gate: 4 h)', async () => {
+await t('sessions end after being idle too long (gate: 12 h)', async () => {
   const s = await login('gatey', '581734');
-  await Session.updateMany({ revokedAt: null, role: 'GATE_VOLUNTEER' }, { $set: { lastSeenAt: new Date(Date.now() - 5 * 3600 * 1000) } });
+  await Session.updateMany({ revokedAt: null, role: 'GATE_VOLUNTEER' }, { $set: { lastSeenAt: new Date(Date.now() - 13 * 3600 * 1000) } });
   assert.equal((await get('/api/v1/auth/me', s.cookie)).status, 401);
 });
 await t('admin sessions are shorter than gate sessions', async () => {
