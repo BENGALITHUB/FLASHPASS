@@ -33,6 +33,11 @@
   box-shadow: 3px 3px 0 #000, inset 0 1px 0 #ffffff14;
   transition: transform 150ms, box-shadow 150ms, border-color 150ms;
 }
+#qr-reader-container video {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
 .gs-torch-on { border-color: #ffd60a; box-shadow: 3px 3px 0 #000, 0 0 18px #ffd60a40; }
 .gs-eyebrow { color: #a3a3c2; border: 1px solid #ffd60a59; background: #ffd60a12; }
 .gs-frame {
