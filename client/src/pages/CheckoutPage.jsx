@@ -106,14 +106,21 @@ export default function CheckoutPage() {
     return () => window.removeEventListener('pageshow', onPageShow);
   }, []);
 
-  // On mobile, start the checkout view directly at "HOW MANY PASSES?" once event data loads
+  // On mobile, start the checkout view directly at "HOW MANY PASSES?" right below the sticky header
   const mobileScrolledRef = useRef(false);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
   useEffect(() => {
     if (!eventData || mobileScrolledRef.current || window.innerWidth >= 1024) return;
     mobileScrolledRef.current = true;
     const t = setTimeout(() => {
-      document.getElementById('checkout-pass-count')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 120);
+      const el = document.getElementById('checkout-pass-count');
+      if (!el) return;
+      const headerH = document.querySelector('header')?.getBoundingClientRect().height || 68;
+      const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - headerH - 10);
+      window.scrollTo({ top, behavior: 'smooth' });
+    }, 180);
     return () => clearTimeout(t);
   }, [eventData]);
 
