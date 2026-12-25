@@ -106,6 +106,17 @@ export default function CheckoutPage() {
     return () => window.removeEventListener('pageshow', onPageShow);
   }, []);
 
+  // On mobile, start the checkout view directly at "HOW MANY PASSES?" once event data loads
+  const mobileScrolledRef = useRef(false);
+  useEffect(() => {
+    if (!eventData || mobileScrolledRef.current || window.innerWidth >= 1024) return;
+    mobileScrolledRef.current = true;
+    const t = setTimeout(() => {
+      document.getElementById('checkout-pass-count')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 120);
+    return () => clearTimeout(t);
+  }, [eventData]);
+
   // Adjust attendees array when group size or group booking toggle changes
   useEffect(() => {
     if (!isGroupBooking) {
@@ -626,7 +637,7 @@ export default function CheckoutPage() {
 
               {/* ===== 2. Group booking ===== */}
               {/* Stands out on purpose: booking for a group in one go is easy to miss otherwise. */}
-              <section className="relative mt-3">
+              <section id="checkout-pass-count" className="relative mt-3 scroll-mt-20">
                 {/* Glow behind the card, stronger once switched on */}
                 <div
                   className={`absolute -inset-1 rounded-[1.75rem] blur-xl transition-opacity duration-500 ${isGroupBooking ? 'opacity-60' : 'opacity-35 motion-safe:animate-pulse'}`}
