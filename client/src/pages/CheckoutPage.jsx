@@ -9,7 +9,7 @@ import { safeGoBack } from '../utils/navigation';
 import {
   ArrowLeft, ArrowRight, Lock, AlertCircle, CheckCircle, RefreshCw, ShieldCheck,
   X, Users, User, Tag, ShoppingBag, Check, Zap, HeartHandshake, Ticket, MapPin, Mail, Smartphone,
-  Shirt, Coffee, Car, Crown, ChevronDown, Sparkles
+  Shirt, Coffee, Car, Crown, ChevronDown, Sparkles, QrCode
 } from 'lucide-react';
 
 // Shared input look for the checkout form (border colour is added per field)
@@ -733,15 +733,15 @@ export default function CheckoutPage() {
                                 </div>
                                 <div>
                                   <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em]" style={{ color: a }}>
-                                    {isLead ? 'Lead ticket' : 'Friend pass'}
+                                    {isGroupBooking ? 'Group pass holder' : 'Pass holder'}
                                   </span>
                                   <div className="font-comic text-xl text-white tracking-wide leading-none">
-                                    {att.name?.trim() || `Attendee #${idx + 1}`}
+                                    {att.name?.trim() || (isGroupBooking ? `Group of ${groupSize}` : 'Your details')}
                                   </div>
                                 </div>
                               </div>
                               <span className="px-2.5 py-1 rounded-full font-comic text-sm tracking-wide border-2 border-black text-black shadow-[2px_2px_0_#000]" style={{ background: a }}>
-                                {currentTier.badge || 'PASS'}
+                                {currentTier.badge || 'PASS'}{isGroupBooking ? ` • ADMIT ${groupSize}` : ''}
                               </span>
                             </div>
 
@@ -998,8 +998,15 @@ export default function CheckoutPage() {
                     <div className="relative">
                       <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Order summary</span>
                       <div className="font-comic text-2xl text-white tracking-wide leading-tight truncate">{eventData?.name || 'Loading event…'}</div>
-                      <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary text-black border-2 border-black font-mono text-[10px] font-bold">
-                        <Ticket className="w-3.5 h-3.5" /> {passCount} × {currentTier.name}
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary text-black border-2 border-black font-mono text-[10px] font-bold">
+                          <Ticket className="w-3.5 h-3.5" /> {passCount} × {currentTier.name}
+                        </span>
+                        {passCount > 1 && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-info/15 text-info border border-info/40 font-mono text-[10px] font-bold">
+                            <QrCode className="w-3 h-3" /> 1 Group QR • Admits {passCount}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
