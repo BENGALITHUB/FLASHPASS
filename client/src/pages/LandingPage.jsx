@@ -386,6 +386,16 @@ export default function LandingPage() {
   const multiEvents = allEvents.length > 1;
   const fromPrice = allEvents.length ? Math.min(...allEvents.map((e) => eventPrice(e).totalAmountNum)) : 0;
   const fromPriceLabel = fromPrice % 1 ? fromPrice.toFixed(2) : String(fromPrice);
+  const autoScrolledRef = useRef(false);
+  useEffect(() => {
+    if (!eventsLoaded || autoScrolledRef.current || window.location.hash) return;
+    autoScrolledRef.current = true;
+    const t = setTimeout(() => {
+      goToEventCard(multiEvents ? null : featured?.eventId);
+    }, 350);
+    return () => clearTimeout(t);
+  }, [eventsLoaded, multiEvents, featured?.eventId]);
+
   // Take the visitor to an event's ticket card (or the whole list) and make the card glow for a
   // moment, so it's obvious where they landed. Booking itself happens on the card.
   const goToEventCard = (eventId) => {
@@ -497,46 +507,33 @@ export default function LandingPage() {
         </div>
       )}
 
-      {/* The one big action: a ticket stub that tears off when tapped (leans toward the mouse on desktop) */}
+      {/* Already booked? Quick access to QR pass (avoids repeating Book Pass from the event card below) */}
       <Magnetic className="w-full lg:max-w-xl">
       <button
         type="button"
         ref={heroBookRef}
-        onClick={heroBook}
-        className={`kck-shine animate-neon-glow relative w-full overflow-hidden rounded-2xl border-[3px] border-black bg-primary text-left text-black shadow-[5px_5px_0_#000] transition-all active:translate-y-0.5 active:shadow-[2px_2px_0_#000] touch-manipulation ${tearing ? 'ticket-tearing' : ''}`}
+        onClick={() => {
+          trackEvent('hero_my_pass_click');
+          navigate('/my-ticket');
+        }}
+        className="kck-shine animate-neon-glow relative w-full overflow-hidden rounded-2xl border-[3px] border-black bg-primary text-left text-black shadow-[5px_5px_0_#000] transition-all active:translate-y-0.5 active:shadow-[2px_2px_0_#000] touch-manipulation"
       >
         <span className="flex items-stretch">
           <span className="ticket-main min-w-0 flex-1 px-4 py-3">
-            <span className="flex items-center gap-2 font-display text-[1.95rem] lg:text-[2.3rem] leading-none tracking-[0.08em]">
-              <Ticket className="w-6 h-6 shrink-0 -rotate-12" />
-              {multiEvents ? `${allEvents.length} EVENTS LIVE` : (featured || !eventsLoaded) ? 'BOOK PASS' : 'SEE EVENTS'}
+            <span className="flex items-center gap-2 font-display text-[1.85rem] lg:text-[2.2rem] leading-none tracking-[0.08em]">
+              <QrCode className="w-6 h-6 shrink-0" />
+              MY DIGITAL PASS
             </span>
-            {!eventsLoaded && (
-              <span className="mt-2 block h-2.5 w-3/4 rounded-full bg-black/15 animate-pulse" aria-hidden="true" />
-            )}
-            {multiEvents ? (
-              <span className="mt-1.5 block truncate font-mono text-[10px] font-bold uppercase tracking-wide text-black/70">
-                {allEvents.map((e) => e.name).join(' · ')}
-              </span>
-            ) : featured && (featuredDates || featured.venue) && (
-              <span className="mt-1.5 flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wide text-black/70">
-                {featuredDates && <><Calendar className="w-3 h-3 shrink-0" /><span className="shrink-0">{featuredDates}</span></>}
-                {featured.venue && <><MapPin className="ml-1 w-3 h-3 shrink-0" /><span className="truncate">{featured.venue}</span></>}
-              </span>
-            )}
+            <span className="mt-1.5 block truncate font-mono text-[10px] font-bold uppercase tracking-wide text-black/70">
+              Already booked? Open your QR pass &amp; PDF
+            </span>
           </span>
           <span className="my-2 border-l-2 border-dashed border-black/40" aria-hidden="true" />
           <span className="ticket-stub flex w-24 shrink-0 flex-col items-center justify-center bg-black/10">
-            {featured ? (
-              <>
-                <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-black/70">{multiEvents || featuredPrice.isFrom ? 'from' : 'per pass'}</span>
-                <span className="font-display text-[2.15rem] leading-none tracking-wider">₹{multiEvents ? fromPriceLabel : featuredPrice.priceLabel}</span>
-              </>
-            ) : !eventsLoaded ? (
-              <span className="h-8 w-12 rounded-lg bg-black/15 animate-pulse" aria-hidden="true" />
-            ) : (
-              <ArrowRight className="w-7 h-7" />
-            )}
+            <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-black/70">instant</span>
+            <span className="font-display text-[1.9rem] leading-none tracking-wider flex items-center gap-1">
+              QR <ArrowRight className="w-5 h-5" />
+            </span>
           </span>
         </span>
         <MagneticGlow size={220} color="rgba(255,255,255,0.8)" />
