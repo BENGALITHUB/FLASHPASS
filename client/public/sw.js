@@ -9,7 +9,7 @@
  * - API calls are never cached here. The pass page keeps its own copy of the
  *   pass in localStorage and draws the QR on the phone.
  */
-const VERSION = 'flashpass-v6';
+const VERSION = 'flashpass-v7';
 
 // Staff-only pages are big (admin ~275 kB, gate scanner ~350 kB) and a buyer's
 // phone never opens them. Don't pre-download them in the background; staff
