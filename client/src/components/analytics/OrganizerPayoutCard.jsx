@@ -78,14 +78,14 @@ export default function OrganizerPayoutCard({ metrics, eventName, onExportLedger
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           {s && (
-            <button type="button" onClick={downloadStatement} className="adm-btn adm-btn-ghost">
+            <button type="button" onClick={downloadStatement} className="adm-btn adm-btn-ghost flex-1 sm:flex-none justify-center">
               <FileText className="h-4 w-4 text-info" /> <span>Statement</span>
             </button>
           )}
           {onExportLedger && (
-            <button type="button" onClick={onExportLedger} className="adm-btn adm-btn-ghost">
+            <button type="button" onClick={onExportLedger} className="adm-btn adm-btn-ghost flex-1 sm:flex-none justify-center">
               <Download className="h-4 w-4 text-info" /> <span>Sales CSV</span>
             </button>
           )}
@@ -93,7 +93,7 @@ export default function OrganizerPayoutCard({ metrics, eventName, onExportLedger
             type="button"
             onClick={() => setShowRequest(true)}
             disabled={!s || s.balancePaise <= 0 || Boolean(pending)}
-            className="adm-btn adm-btn-primary group"
+            className="adm-btn adm-btn-primary group w-full sm:w-auto justify-center"
           >
             <Zap className="h-4 w-4 fill-black" />
             <span>{pending ? 'Request sent' : 'Request payout'}</span>
@@ -124,29 +124,29 @@ export default function OrganizerPayoutCard({ metrics, eventName, onExportLedger
         </div>
       )}
 
-      <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-5 pt-5">
+      <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 pt-5">
         {/* Balance + how it's calculated */}
-        <div className="lg:col-span-7 adm-inset rounded-2xl p-5">
+        <div className="lg:col-span-7 adm-inset rounded-2xl p-4 sm:p-5 min-w-0">
           <span className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-text-muted">
             <Wallet className="h-3.5 w-3.5 text-primary" /> Balance due to you
           </span>
-          <div className="mt-2 font-comic text-5xl sm:text-6xl leading-none text-primary adm-number-glow">₹{inr(s?.balancePaise)}</div>
+          <div className="mt-2 font-comic text-4xl sm:text-5xl lg:text-6xl leading-none text-primary adm-number-glow break-words">₹{inr(s?.balancePaise)}</div>
 
-          <dl className="mt-5 grid grid-cols-3 gap-2 text-center">
-            <div className="adm-flow rounded-xl px-2 py-2.5">
-              <dt className="font-mono text-[9px] uppercase tracking-wider text-text-muted">Your share</dt>
-              <dd className="mt-1 font-comic text-lg sm:text-xl whitespace-nowrap text-white">₹{inr(s?.owedPaise)}</dd>
+          <dl className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
+            <div className="adm-flow rounded-xl px-3 py-2.5 flex items-center justify-between sm:block">
+              <dt className="font-mono text-[10px] sm:text-[9px] uppercase tracking-wider text-text-muted">Your share</dt>
+              <dd className="sm:mt-1 font-comic text-lg sm:text-xl whitespace-nowrap text-white">₹{inr(s?.owedPaise)}</dd>
             </div>
-            <div className="adm-flow rounded-xl px-2 py-2.5">
-              <dt className="font-mono text-[9px] uppercase tracking-wider text-text-muted">Paid to you</dt>
-              <dd className="mt-1 font-comic text-lg sm:text-xl whitespace-nowrap text-success">−₹{inr(s?.paidOutPaise)}</dd>
+            <div className="adm-flow rounded-xl px-3 py-2.5 flex items-center justify-between sm:block">
+              <dt className="font-mono text-[10px] sm:text-[9px] uppercase tracking-wider text-text-muted">Paid to you</dt>
+              <dd className="sm:mt-1 font-comic text-lg sm:text-xl whitespace-nowrap text-success">−₹{inr(s?.paidOutPaise)}</dd>
             </div>
-            <div className="adm-flow adm-flow-total rounded-xl px-2 py-2.5">
-              <dt className="font-mono text-[9px] uppercase tracking-wider text-text-muted">Still due</dt>
-              <dd className="mt-1 font-comic text-lg sm:text-xl whitespace-nowrap text-primary">₹{inr(s?.balancePaise)}</dd>
+            <div className="adm-flow adm-flow-total rounded-xl px-3 py-2.5 flex items-center justify-between sm:block">
+              <dt className="font-mono text-[10px] sm:text-[9px] uppercase tracking-wider text-text-muted">Still due</dt>
+              <dd className="sm:mt-1 font-comic text-lg sm:text-xl whitespace-nowrap text-primary">₹{inr(s?.balancePaise)}</dd>
             </div>
           </dl>
-          <p className="mt-2 font-mono text-[10px] text-text-muted">
+          <p className="mt-2.5 font-mono text-[10px] text-text-muted break-words leading-relaxed">
             Your share = gross ₹{inr(s?.grossPaise)} − platform fee ₹{inr(s?.platformPaise)}{soldFees.length ? ` (${feeEquation(soldFees)})` : ''}, after any refunds.
           </p>
 
@@ -172,8 +172,8 @@ export default function OrganizerPayoutCard({ metrics, eventName, onExportLedger
         </div>
 
         {/* Facts + payout history */}
-        <div className="lg:col-span-5 space-y-3">
-          <dl className="grid grid-cols-2 gap-3">
+        <div className="lg:col-span-5 space-y-3 min-w-0">
+          <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="adm-fact rounded-2xl p-4">
               <dt className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-text-muted"><Ticket className="h-3.5 w-3.5 text-info" /> Passes sold</dt>
               <dd className="mt-2 font-comic text-3xl text-white leading-none">{s?.passesSold ?? 0}</dd>
