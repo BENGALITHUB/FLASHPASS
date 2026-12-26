@@ -302,6 +302,16 @@ export default function GateScannerPage() {
         // Plain QR token or Order ID
       }
 
+      if (!addonId && decodedText.includes('.')) {
+        setScanResult({
+          result: 'WRONG_MODE_ENTRY_PASS',
+          pendingQrToken: decodedText,
+          message: 'Scanner is currently in MERCH mode, but you scanned an Entry Gate Pass QR!'
+        });
+        playWarningTone();
+        return;
+      }
+
       const res = await api.claimAddOnVoucher({
         orderId,
         addonId,
@@ -795,6 +805,8 @@ export default function GateScannerPage() {
               ? 'ALREADY USED TODAY ✕'
               : scanResult.result === 'EXIT_NOT_NEEDED'
               ? 'NO EXIT SCAN'
+              : scanResult.result === 'WRONG_MODE_ENTRY_PASS'
+              ? 'WRONG SCANNER MODE'
               : scanResult.result === 'NO_CONNECTION'
               ? 'NO CONNECTION'
               : scanResult.result.replace(/_/g, ' ')}
@@ -823,7 +835,23 @@ export default function GateScannerPage() {
             {scanResult.message}
           </p>
 
-          {/* Dismiss hint for errors */}
+          {/* Dismiss / Switch Mode hint for errors */}
+          {scanResult.result === 'WRONG_MODE_ENTRY_PASS' && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                const qr = scanResult.pendingQrToken;
+                setMode('ENTRY');
+                setScanResult(null);
+                if (qr) processGateScan({ qrToken: qr });
+                else resumeScanner();
+              }}
+              className="mb-4 px-5 py-3 rounded-2xl border-2 border-black bg-primary text-black font-comic text-xl uppercase tracking-wider shadow-[4px_4px_0_#000]"
+            >
+              Switch to ENTRY Mode &amp; Scan
+            </button>
+          )}
           {scanResult.result !== 'ENTRY_OK' && scanResult.result !== 'EXIT_OK' && scanResult.result !== 'MERCH_CLAIMED' && (
             <span className="font-mono text-xs uppercase bg-black/40 px-4 py-2 rounded-full border border-white/30 tracking-widest animate-pulse">
               TAP ANYWHERE TO DISMISS
