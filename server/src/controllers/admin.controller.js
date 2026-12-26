@@ -86,9 +86,16 @@ export const getDashboardMetrics = async (req, res) => {
       }
     }
 
-    // 2. Attendance & Safety metrics
+    // 2. Attendance & Safety metrics (sum groupSize so Single Group QR passes count every head)
+    const sumPassHeads = async (filter) => {
+      const [row] = await Pass.aggregate([
+        { $match: filter },
+        { $group: { _id: null, total: { $sum: { $ifNull: ['$groupSize', 1] } } } }
+      ]);
+      return row?.total || 0;
+    };
     const insideNow = await Pass.countDocuments({ ...passFilter, presence: PRESENCE.INSIDE });
-    const totalPaidPasses = await Pass.countDocuments(passFilter);
+    const totalPaidPasses = await sumPassHeads(passFilter);
 
     // Today's first entries (Unique humans who entered today)
     const todayFootfall = await ScanLog.countDocuments({
@@ -113,7 +120,7 @@ export const getDashboardMetrics = async (req, res) => {
     });
 
     // 3-Day Superfans (entered on all 3 days)
-    const superfansCount = await Pass.countDocuments({
+    const superfansCount = await sumPassHeads({
       ...passFilter,
       firstEntryDays: { $all: [1, 2, 3] }
     });
@@ -128,10 +135,10 @@ export const getDashboardMetrics = async (req, res) => {
         day: d.day,
         date: d.date,
         label: d.label,
-        count: await Pass.countDocuments({ ...passFilter, firstEntryDays: d.day })
+        count: await sumPassHeads({ ...passFilter, firstEntryDays: d.day })
       }))
     );
-    const uniqueFootfall = await Pass.countDocuments({ ...passFilter, 'firstEntryDays.0': { $exists: true } });
+    const uniqueFootfall = await sumPassHeads({ ...passFilter, 'firstEntryDays.0': { $exists: true } });
     const totalVisits = footfallByDay.reduce((sum, d) => sum + d.count, 0);
     const reuseResults = [SCAN_RESULTS.ALREADY_USED_TODAY, SCAN_RESULTS.ALREADY_INSIDE];
     const blockedReuseTotal = await ScanLog.countDocuments({ ...scanFilter, result: { $in: reuseResults } });
@@ -592,7 +599,11 @@ async function sanitizeTicketTiers(event, incoming) {
 
   for (const [tierId, t] of existing) {
     if (seen.has(tierId)) continue;
-    const sold = await Pass.countDocuments({ eventId: event.eventId, tierId });
+    const [soldRow] = await Pass.aggregate([
+      { $match: { eventId: event.eventId, tierId } },
+      { $group: { _id: null, total: { $sum: { $ifNull: ['$groupSize', 1] } } } }
+    ]);
+    const sold = soldRow?.total || 0;
     if (sold > 0) {
       return { error: `"${t.name}" has ${sold} pass${sold === 1 ? '' : 'es'} sold, so it can't be deleted. Turn it off instead.` };
     }

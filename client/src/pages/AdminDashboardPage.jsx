@@ -2481,9 +2481,14 @@ export default function AdminDashboardPage() {
                               </td>
                               <td className="py-4 px-4">
                                 <span className="block text-white font-semibold font-sans text-[13px] leading-snug">{p.tierName || p.badge}</span>
-                                <div className="flex items-center gap-2 mt-1.5">
+                                <div className="flex flex-wrap items-center gap-2 mt-1.5">
                                   <ChannelChip channel={p.channel} />
                                   <span className="font-bold text-primary">₹{((p.amountPaise || 0) / 100).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
+                                  {(p.groupSize || 1) > 1 && (
+                                    <span className="px-2 py-0.5 rounded-full bg-info/15 border border-info/40 font-mono text-[10px] font-bold text-info">
+                                      ×{p.groupSize} PASSES
+                                    </span>
+                                  )}
                                 </div>
                               </td>
                               <td className="py-4 px-4"><PresenceChip pass={p} /></td>

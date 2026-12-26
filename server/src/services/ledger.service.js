@@ -156,7 +156,7 @@ export const completeOrderAndIssuePass = async ({ orderId, paymentId = null, cas
       // Tier sold count
       const matchedTier = event.ticketTiers?.find(t => t.tierId === order.tierId);
       if (matchedTier) {
-        matchedTier.soldCount = (matchedTier.soldCount || 0) + passesToCreate.length;
+        matchedTier.soldCount = (matchedTier.soldCount || 0) + orderPassesCount;
       }
 
       // Add-on / merch sold count (drives stock-left on the site and the admin merch panel)
