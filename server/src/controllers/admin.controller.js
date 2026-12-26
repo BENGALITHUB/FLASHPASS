@@ -329,7 +329,7 @@ export const getAttendees = async (req, res) => {
     if (req.query.status && ['ACTIVE', 'VOIDED'].includes(req.query.status)) filter.status = req.query.status;
     if (req.query.presence && ['INSIDE', 'OUTSIDE'].includes(req.query.presence)) filter.presence = req.query.presence;
 
-    const limit = Math.min(5000, Math.max(1, Number(req.query.limit) || 1000));
+    const limit = Math.min(25000, Math.max(1, Number(req.query.limit) || 10000));
     const passes = await Pass.find(filter).sort({ createdAt: -1 }).limit(limit).lean();
 
     const baseOrderIds = [...new Set(passes.map(p => String(p.orderId || '').replace(/-P\d+$/, '')))];
