@@ -147,7 +147,7 @@ export default function OrganizerPayoutCard({ metrics, eventName, onExportLedger
             </div>
           </dl>
           <p className="mt-2.5 font-mono text-[10px] text-text-muted break-words leading-relaxed">
-            Your share = gross ₹{inr(s?.grossPaise)} − platform fee ₹{inr(s?.platformPaise)}{soldFees.length ? ` (${feeEquation(soldFees)})` : ''}, after any refunds.
+            Your share = gross ₹{inr(s?.grossPaise)} − platform fee ₹{inr(s?.platformPaise)} (₹{inr(currentFeePaise)} per ticket), after any refunds.
           </p>
 
           {/* Channel split */}
@@ -178,11 +178,8 @@ export default function OrganizerPayoutCard({ metrics, eventName, onExportLedger
               <dt className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-text-muted"><Ticket className="h-3.5 w-3.5 text-info" /> Passes sold</dt>
               <dd className="mt-2 font-comic text-3xl text-white leading-none">{s?.passesSold ?? 0}</dd>
               <dd className="mt-1.5 font-mono text-[10px] text-text-muted">
-                {soldFees.length ? `Fee: ${feeEquation(soldFees)}` : feeEquation(soldFees, currentFeePaise)}
+                Fee: ₹{inr(currentFeePaise)} per ticket
               </dd>
-              {rateChanged && (
-                <dd className="mt-0.5 font-mono text-[10px] text-text-muted">New sales: ₹{inr(currentFeePaise)} fee each</dd>
-              )}
             </div>
             <div className="adm-fact rounded-2xl p-4">
               <dt className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-text-muted"><CalendarClock className="h-3.5 w-3.5 text-success" /> Last payout</dt>
