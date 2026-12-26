@@ -74,7 +74,7 @@ async function buildSummaries(eventIds, session = null) {
     SettlementRequest.find({ eventId: { $in: allIds }, status: REQUEST_STATUS.PENDING }).lean().session(session),
     Pass.aggregate([
       { $match: { status: PASS_STATUS.ACTIVE } },
-      { $group: { _id: { $ifNull: ['$eventId', DEFAULT_EVENT] }, count: { $sum: 1 } } }
+      { $group: { _id: { $ifNull: ['$eventId', DEFAULT_EVENT] }, count: { $sum: { $ifNull: ['$groupSize', 1] } } } }
     ]).session(session)
   ]);
 
