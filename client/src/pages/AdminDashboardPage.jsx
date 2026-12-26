@@ -1986,14 +1986,18 @@ export default function AdminDashboardPage() {
             const istYesterdayKey = toISTDateKey(Date.now() - 86400000);
             const istLast7Key = toISTDateKey(Date.now() - 6 * 86400000);
 
+            const headsOf = (r) => Math.max(1, Number(r.passHeads || 1));
+            const checkedInOf = (r) => (r.checkedInHeads !== undefined ? Number(r.checkedInHeads) : (r.presence === 'INSIDE' || r.cameToday ? 1 : 0));
+
             const dailyMap = new Map();
             for (const r of searchResults) {
               const key = toISTDateKey(r.bookedAt);
               if (!key) continue;
+              const h = headsOf(r);
               const entry = dailyMap.get(key) || { dateKey: key, count: 0, onlineCount: 0, counterCount: 0, amountPaise: 0 };
-              entry.count += 1;
-              if ((r.channel || 'ONLINE') === 'ONLINE') entry.onlineCount += 1;
-              else entry.counterCount += 1;
+              entry.count += h;
+              if ((r.channel || 'ONLINE') === 'ONLINE') entry.onlineCount += h;
+              else entry.counterCount += h;
               entry.amountPaise += Number(r.amountPaise) || 0;
               dailyMap.set(key, entry);
             }
@@ -2017,11 +2021,11 @@ export default function AdminDashboardPage() {
               return Number.isNaN(d.getTime()) ? '—' : IST_BOOKED_AT_FORMATTER.format(d);
             };
 
-            const totalAttendees = filteredResults.length;
+            const totalAttendees = filteredResults.reduce((sum, r) => sum + headsOf(r), 0);
             // A pass counts as checked in once it is scanned in today. Hand-stamp events
             // never scan people out, so presence alone stays OUTSIDE there.
-            const insideCount = filteredResults.filter(r => r.presence === 'INSIDE' || r.cameToday).length;
-            const onlineCount = filteredResults.filter(r => (r.channel || 'ONLINE') === 'ONLINE').length;
+            const insideCount = filteredResults.reduce((sum, r) => sum + checkedInOf(r), 0);
+            const onlineCount = filteredResults.filter(r => (r.channel || 'ONLINE') === 'ONLINE').reduce((sum, r) => sum + headsOf(r), 0);
             const counterCount = totalAttendees - onlineCount;
             const totalAmountRupees = (filteredResults.reduce((sum, r) => sum + (Number(r.amountPaise) || 0), 0) / 100).toLocaleString('en-IN', { maximumFractionDigits: 0 });
             const activeEventLabel = isEventAdmin
@@ -2484,9 +2488,9 @@ export default function AdminDashboardPage() {
                                 <div className="flex flex-wrap items-center gap-2 mt-1.5">
                                   <ChannelChip channel={p.channel} />
                                   <span className="font-bold text-primary">₹{((p.amountPaise || 0) / 100).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
-                                  {(p.groupSize || 1) > 1 && (
+                                  {(p.passHeads || 1) > 1 && (
                                     <span className="px-2 py-0.5 rounded-full bg-info/15 border border-info/40 font-mono text-[10px] font-bold text-info">
-                                      ×{p.groupSize} PASSES
+                                      ×{p.passHeads} PASSES
                                     </span>
                                   )}
                                 </div>

@@ -353,13 +353,21 @@ export const getAttendees = async (req, res) => {
     let rows = passes.map(p => {
       const baseId = String(p.orderId || '').replace(/-P\d+$/, '');
       const o = orderById[baseId];
-      const groupSize = Math.max(1, o?.attendees?.length || 1);
-      const perPassAmountPaise = o?.amountPaise ? Math.round(o.amountPaise / groupSize) : 0;
+      const passHeads = Math.max(1, Number(p.groupSize || 1));
+      const orderHeads = Math.max(1, Number(o?.passesCount || o?.attendees?.length || 1));
+      const rowAmountPaise = passHeads > 1
+        ? (o?.amountPaise || 0)
+        : (o?.amountPaise ? Math.round(o.amountPaise / orderHeads) : 0);
       const evId = p.eventId || 'comics-carnival';
       const gate = gateInfoById[evId] || {
         today: getCurrentEventDay(settings.eventDays) || 1,
         stampMode: settings.reentryMode === REENTRY_MODES.WRISTBAND
       };
+      const cameToday = (p.firstEntryDays || []).includes(gate.today);
+      const todayEntries = Number((p.entriesByDay && p.entriesByDay[String(gate.today)]) || 0);
+      const checkedInHeads = passHeads > 1
+        ? Math.min(passHeads, todayEntries)
+        : ((p.presence === 'INSIDE' || cameToday) ? 1 : 0);
       return {
         _id: p._id,
         orderId: p.orderId,
@@ -372,16 +380,18 @@ export const getAttendees = async (req, res) => {
         tierName: p.tierName || o?.tierName || 'General Comic Pass',
         badge: p.badge,
         channel: o?.channel || 'ONLINE',
-        amountPaise: perPassAmountPaise,
+        amountPaise: rowAmountPaise,
         orderAmountPaise: o?.amountPaise ?? 0,
-        groupSize,
+        groupSize: passHeads > 1 ? passHeads : orderHeads,
+        passHeads,
+        checkedInHeads,
         gatewayProvider: o?.gateway?.provider || 'PAYU',
         isGroupPass: Boolean(p.isGroupPass),
         status: p.status,
         presence: p.presence,
         // Hand-stamp mode never scans people out, so presence stays OUTSIDE there;
         // cameToday / lastScan say whether the pass was actually scanned in.
-        cameToday: (p.firstEntryDays || []).includes(gate.today),
+        cameToday,
         everCame: (p.firstEntryDays || []).length > 0,
         stampMode: gate.stampMode,
         lastScan: p.lastScan ? { at: p.lastScan.at, gateId: p.lastScan.gateId, direction: p.lastScan.direction } : null,
