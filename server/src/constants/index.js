@@ -100,7 +100,7 @@ export const DEFAULT_ADMIN_SETTINGS = {
   tokenExpiryMinutes: 30,
   gateOpenTime: '00:00',
   gateCloseTime: '23:59',
-  salesCutoffDay3: '18:00',
+  salesCutoffDay3: '23:59',
   eventDays: [
     { day: 1, date: '2026-12-12', label: 'Day 1 (Saturday)' },
     { day: 2, date: '2026-12-13', label: 'Day 2 (Sunday)' },

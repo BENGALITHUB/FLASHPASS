@@ -62,16 +62,8 @@ export const calculatePassValidity = (eventDays = [], salesCutoffDay3 = '18:00')
     };
   }
 
-  // Day 3
+  // Day 3 (no time cut-off — sales stay open on Day 3)
   if (eventDays[2] && todayStr === eventDays[2].date) {
-    if (currentHoursMins > salesCutoffDay3) {
-      return {
-        validDays: [],
-        badge: PASS_BADGES.FINAL_1D,
-        salesOpen: false,
-        reason: 'Day 3 sales cut-off reached'
-      };
-    }
     return {
       validDays: [3],
       badge: PASS_BADGES.FINAL_1D,
