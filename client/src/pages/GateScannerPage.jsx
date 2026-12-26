@@ -19,8 +19,7 @@ const GATE_OPTIONS = [
 
 const MODE_OPTIONS = [
   { id: 'ENTRY', label: 'ENTRY', hint: 'Let fans in', icon: LogIn },
-  { id: 'EXIT', label: 'EXIT', hint: 'Log exits', icon: LogOut },
-  { id: 'MERCH', label: 'MERCH', hint: 'Hand out merch', icon: ShoppingBag }
+  { id: 'EXIT', label: 'EXIT', hint: 'Log exits', icon: LogOut }
 ];
 
 export default function GateScannerPage() {
@@ -51,7 +50,7 @@ export default function GateScannerPage() {
   const modeOptions = stampMode ? MODE_OPTIONS.filter(m => m.id !== 'EXIT') : MODE_OPTIONS;
 
   useEffect(() => {
-    if (stampMode && mode === 'EXIT') setMode('ENTRY');
+    if ((stampMode && mode === 'EXIT') || mode === 'MERCH') setMode('ENTRY');
   }, [stampMode, mode]);
 
   // Real connection status (SRS FR-M6-08): the phone's network flag plus a
@@ -247,11 +246,7 @@ export default function GateScannerPage() {
     pauseScanner();
     resetIdleSleepTimer();
 
-    if (mode === 'MERCH') {
-      await processMerchScan(decodedText);
-    } else {
-      await processGateScan({ qrToken: decodedText });
-    }
+    await processGateScan({ qrToken: decodedText });
   };
 
   const processGateScan = async (payload) => {
@@ -364,11 +359,7 @@ export default function GateScannerPage() {
     e.preventDefault();
     if (!manualOrderId.trim()) return;
 
-    if (mode === 'MERCH') {
-      await processMerchScan(manualOrderId.trim().toUpperCase());
-    } else {
-      await processGateScan({ orderId: manualOrderId.trim().toUpperCase() });
-    }
+    await processGateScan({ orderId: manualOrderId.trim().toUpperCase() });
     setManualModal(false);
     setManualOrderId('');
   };
